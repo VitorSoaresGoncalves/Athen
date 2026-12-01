@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LessonModal } from '../../src/components/lesson/LessonModal'
 
 const mocks = vi.hoisted(() => ({
@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   saveLessonAnswer: vi.fn(),
   finalizeAttempt: vi.fn(),
   completeEmptyLesson: vi.fn(),
+  completeEmptyRoomLesson: vi.fn(),
   grade: vi.fn(),
 }))
 
@@ -29,6 +30,7 @@ vi.mock('../../src/data/repositories', () => ({
   questaoRepository: { listarPorAula: mocks.lessonQuestions },
   tentativaRepository: { iniciar: mocks.startAttempt, finalizar: mocks.finalizeAttempt },
   respostaRepository: { salvar: mocks.saveLessonAnswer },
+  concluiRepository: { concluirAulaSemQuestoesNaSala: mocks.completeEmptyRoomLesson },
   dominioRepository: {
     concluirAulaSemQuestoes: mocks.completeEmptyLesson,
     corrigirResposta: mocks.grade,
@@ -113,6 +115,61 @@ const bonusSession = (id = sessionId) => ({
   bonus_xp: 10,
 })
 
+describe('LessonModal em aula sem questões', () => {
+  const aulaProps = {
+    aula: {
+      id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', module_id: item.module_id,
+      title: 'Somente leitura', content: 'Leia o conteúdo.', position: 0,
+      status: 'published' as const, created_at: timestamp, updated_at: timestamp,
+    },
+    moduloTitulo: 'Fundamentos', cursoId: courseId, cor: '#06b6d4', jaConcluida: false,
+    onFechar: vi.fn(), onConcluida: vi.fn(),
+  }
+  const salaId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.lessonQuestions.mockResolvedValue([])
+    mocks.completeEmptyRoomLesson.mockResolvedValue(undefined)
+    mocks.completeEmptyLesson.mockResolvedValue(undefined)
+  })
+
+  it('conclui na sala pelo servidor sem iniciar tentativa pelo cliente nem concluir curso', async () => {
+    render(<LessonModal {...aulaProps} salaId={salaId} />)
+    const concluir = await screen.findByRole('button', { name: 'Marcar como concluída' })
+    await waitFor(() => expect(concluir).toBeEnabled())
+    fireEvent.click(concluir)
+    expect(await screen.findByRole('heading', { name: 'Aula concluída!' })).toBeVisible()
+    expect(mocks.completeEmptyRoomLesson).toHaveBeenCalledWith(aulaProps.aula.id, salaId)
+    expect(mocks.completeEmptyLesson).not.toHaveBeenCalled()
+    expect(mocks.startAttempt).not.toHaveBeenCalled()
+    expect(aulaProps.onConcluida).toHaveBeenCalledWith(aulaProps.aula.id)
+  })
+
+  it('preserva o contexto individual de aula vazia', async () => {
+    render(<LessonModal {...aulaProps} />)
+    const concluir = await screen.findByRole('button', { name: 'Marcar como concluída' })
+    await waitFor(() => expect(concluir).toBeEnabled())
+    fireEvent.click(concluir)
+    await screen.findByRole('heading', { name: 'Aula concluída!' })
+    expect(mocks.completeEmptyLesson).toHaveBeenCalledWith(aulaProps.aula.id)
+    expect(mocks.completeEmptyRoomLesson).not.toHaveBeenCalled()
+  })
+
+  it('preserva a aula aberta e permite repetir a operação se o servidor falha', async () => {
+    mocks.completeEmptyRoomLesson.mockRejectedValueOnce(new Error('Não foi possível concluir na sala.'))
+    render(<LessonModal {...aulaProps} salaId={salaId} />)
+    const concluir = await screen.findByRole('button', { name: 'Marcar como concluída' })
+    await waitFor(() => expect(concluir).toBeEnabled())
+    fireEvent.click(concluir)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível concluir na sala.')
+    expect(aulaProps.onConcluida).not.toHaveBeenCalled()
+    fireEvent.click(concluir)
+    await screen.findByRole('heading', { name: 'Aula concluída!' })
+    expect(mocks.completeEmptyRoomLesson).toHaveBeenCalledTimes(2)
+  })
+})
+
 const props = {
   modo: 'revisao' as const,
   cursoId: courseId,
@@ -126,6 +183,8 @@ const props = {
 describe('LessonModal em revisão de curso', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    // Mantém a ocorrência da fixture no prazo sem simular os timers da UI.
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse(timestamp))
     mocks.availability.mockResolvedValue(availability)
     mocks.occurrence.mockResolvedValue(occurrence)
     mocks.start.mockResolvedValue(normalSession)
@@ -143,6 +202,10 @@ describe('LessonModal em revisão de curso', () => {
       xp_event_id: null,
       finished_at: timestamp,
     })
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
   })
 
   it('mostra a introdução sem iniciar uma sessão antes da ação explícita', async () => {

@@ -759,6 +759,13 @@ export const respostaRepository = {
 // completions. As conclusões são gravadas pelo servidor em tentativaRepository.finalizar();
 // o cliente só consulta (não existe permissão de insert).
 export const concluiRepository = {
+  async concluirAulaSemQuestoesNaSala(idAula: string, idSala: string): Promise<void> {
+    const { error } = await supabase.rpc('complete_empty_room_lesson', {
+      p_lesson_id: idAula, p_room_id: idSala,
+    });
+    if (error) throw new Error(`Erro ao concluir aula sem questões na sala: ${error.message}`);
+  },
+
   async listar(): Promise<Conclui[]> {
     const { data, error } = await supabase.from('completions').select('*').order('completed_at', { ascending: false });
     if (error) throw new Error(`Erro ao listar conclusões: ${error.message}`);
