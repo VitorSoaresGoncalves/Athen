@@ -15,13 +15,24 @@
   min-height: 0;
   min-width: 0;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-violet-mid) 55%, transparent) transparent;
 }
 .sidebarL__header { flex-shrink: 0; }
 .sidebarL__header-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 .sidebarL__group { display: flex; flex: 1 0 auto; flex-direction: column; min-width: 0; }
 .sidebarL__group[hidden] { display: none; }
 .sidebarL__profile { display: flex; flex-direction: column; }
-.sidebarL__account { order: -1; margin-bottom: 8px; }
+@media (min-width: 761px) {
+  .sidebarL__account {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    margin: 0;
+    z-index: 1;
+  }
+}
 .sidebarL :is(a, button):focus-visible { outline: 2px solid var(--color-gold); outline-offset: -2px; }
 .sidebarL__toggle {
   display: inline-flex;
