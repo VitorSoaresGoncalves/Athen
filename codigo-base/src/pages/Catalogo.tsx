@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { PageLayout } from "../components/layout/PageLayout";
 import { Modal, ModalFechar } from "../components/modal/Modal";
 import { LessonModal } from "../components/lesson/LessonModal";
+import { CourseEditorModal, CourseManagerModal } from "./criar-curso/CourseEditorModal";
 import {
   aulaRepository,
   avaliacaoRepository,
@@ -117,9 +118,10 @@ type CursoModalProps = {
   statusMatriculaInicial?: StatusMatricula | null;
   onFechar: () => void;
   onAtualizar: () => void;
+  onEditar?: () => void;
 };
 
-export function CursoModal({ curso, educador, nota, avaliacoes, statusMatriculaInicial = null, onFechar, onAtualizar }: CursoModalProps) {
+export function CursoModal({ curso, educador, nota, avaliacoes, statusMatriculaInicial = null, onFechar, onAtualizar, onEditar }: CursoModalProps) {
   const navigate = useNavigate();
   const [usuarioId, setUsuarioId] = useState<string | null>(null);
   const [modulos, setModulos] = useState<ModuloComAulas[]>([]);
@@ -325,6 +327,7 @@ export function CursoModal({ curso, educador, nota, avaliacoes, statusMatriculaI
               <div>
                 <p className="catalogo__rotulo">CURSO DE APRENDIZAGEM</p>
                 <h2 className="catalogo__modal-titulo" id="catalogo-modal-titulo">{curso.title}</h2>
+                {onEditar && <button type="button" className="catalogo__botao-ferramenta" onClick={onEditar}>Editar curso</button>}
                 <p className="catalogo__modal-slug">{curso.slug}</p>
               </div>
               <div className="catalogo__meta">
@@ -775,6 +778,9 @@ export default function Catalogo() {
   const [modo, setModo] = useState<ModoExibicao>("carrosseis");
   const [cursoAberto, setCursoAberto] = useState<CursoComMeta | null>(null);
   const [recarregarToken, setRecarregarToken] = useState(0);
+  const [gerenciar, setGerenciar] = useState(false);
+  const [cursoEditando, setCursoEditando] = useState<Curso | null>(null);
+  const [permissaoEdicao, setPermissaoEdicao] = useState<{ usuarioId: string; admin: boolean } | null>(null);
 
   useEffect(() => {
     let cancelado = false;
@@ -785,6 +791,8 @@ export default function Catalogo() {
       try {
         const { data: userData } = await supabase.auth.getUser();
         const meuId = userData.user?.id ?? null;
+        const perfilAtual = meuId ? await usuarioRepository.obterPorId(meuId) : null;
+        if (!cancelado) setPermissaoEdicao(meuId ? { usuarioId: meuId, admin: perfilAtual?.role === "admin" } : null);
         const [lista, metricas] = await Promise.all([
           cursoRepository.listarPublicados(),
           cursoRepository.listarMetricasCatalogo(),
@@ -904,10 +912,10 @@ export default function Catalogo() {
               <h1 className="catalogo__titulo">Catálogo</h1>
               <p className="catalogo__subtitulo">Explore os cursos da comunidade e comece a aprender.</p>
             </div>
-            <button className="catalogo__botao-primario" type="button" onClick={() => navigate("/criar-curso")}>
+            <div className="catalogo__acoes-autor"><button type="button" className="catalogo__botao-ferramenta" onClick={() => setGerenciar(true)}>Gerenciar cursos</button><button className="catalogo__botao-primario" type="button" onClick={() => navigate("/criar-curso")}>
               <Icone nome="plus" tamanho={19} />
               Criar curso
-            </button>
+            </button></div>
           </header>
 
           <section className="catalogo__ferramentas" aria-label="Busca e filtros">
@@ -998,9 +1006,12 @@ export default function Catalogo() {
           avaliacoes={cursoAberto.avaliacoes}
           statusMatriculaInicial={cursoAberto.statusMatricula}
           onFechar={() => setCursoAberto(null)}
+          onEditar={permissaoEdicao && (permissaoEdicao.admin || permissaoEdicao.usuarioId === cursoAberto.curso.creator_id) ? () => setCursoEditando(cursoAberto.curso) : undefined}
           onAtualizar={() => setRecarregarToken((t) => t + 1)}
         />
       )}
+      {gerenciar && <CourseManagerModal onFechar={() => setGerenciar(false)} onAtualizar={() => setRecarregarToken((t) => t + 1)} />}
+      {cursoEditando && <CourseEditorModal curso={cursoEditando} onFechar={() => setCursoEditando(null)} onSalvo={() => { setCursoAberto(null); setRecarregarToken((t) => t + 1); }} />}
     </PageLayout>
   );
 }

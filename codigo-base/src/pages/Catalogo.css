@@ -1,5 +1,7 @@
 @reference "../index.css";
 
+.catalogo__acoes-autor { display: flex; gap: 12px; flex-wrap: wrap; }
+
 /* ==========================================================================
    Página Catálogo — usa os tokens globais de design (index.css):
    canvas · surface · ink · muted · line · gold · violet(-mid/-pale)

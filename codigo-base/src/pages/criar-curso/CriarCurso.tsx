@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { PageLayout } from "../../components/layout/PageLayout";
 import {
@@ -10,6 +10,7 @@ import {
 import { supabase } from "../../lib/supabase";
 import type { Database } from "../../types/database";
 import { EditorConfigQuestao } from "./EditarConfigQuestao";
+import { CourseTags } from "../../components/course-tags/CourseTags";
 import {
   configVaziaPara,
   gerarSlug,
@@ -26,9 +27,13 @@ type StatusCurso = Database["public"]["Enums"]["course_status"];
 // ---------------------------------------------------------------------------
 // Rascunhos em memória do formulário (ainda não gravados no banco).
 // ---------------------------------------------------------------------------
-type RascunhoQuestao = { tipo: TipoQuestao; enunciado: string; config: Json; xp: number };
-type RascunhoAula = { titulo: string; conteudo: string; questoes: RascunhoQuestao[] };
-type RascunhoModulo = { titulo: string; descricao: string; cor: string; aulas: RascunhoAula[] };
+export type RascunhoQuestao = { id?: string; tipo: TipoQuestao; enunciado: string; config: Json; xp: number };
+export type RascunhoAula = { id?: string; titulo: string; conteudo: string; questoes: RascunhoQuestao[] };
+export type RascunhoModulo = { id?: string; bloqueado?: boolean; titulo: string; descricao: string; cor: string; aulas: RascunhoAula[] };
+export type DadosFormularioCurso = {
+  titulo: string; slug: string; descricao: string; categoria: string; tags: string[];
+  visibilidade: "public" | "private"; status: StatusCurso; modulos: RascunhoModulo[];
+};
 
 const COR_PADRAO = "#54318c";
 
@@ -126,19 +131,36 @@ async function salvarCurso(input: {
 // ---------------------------------------------------------------------------
 export default function CriarCurso() {
   const navigate = useNavigate();
+  return <PageLayout variant="bare"><FormularioCurso onCancelar={() => navigate("/catalogo")} onSalvo={(curso) => navigate("/catalogo", { state: { cursoCriadoId: curso.id } })} /></PageLayout>;
+}
 
-  const [titulo, setTitulo] = useState("");
-  const [slug, setSlug] = useState("");
-  const [slugEditado, setSlugEditado] = useState(false);
-  const [descricao, setDescricao] = useState("");
-  const [categoria, setCategoria] = useState("");
-  const [tagsTexto, setTagsTexto] = useState("");
-  const [visibilidade, setVisibilidade] = useState<"public" | "private">("public");
-  const [modulos, setModulos] = useState<RascunhoModulo[]>([moduloVazio()]);
+export function FormularioCurso({ inicial, onCancelar, onSalvo, onSalvarEdicao, onAlterado, onOcupado, disabled = false }: {
+  inicial?: DadosFormularioCurso;
+  onCancelar: () => void;
+  onSalvo: (curso: Database["public"]["Tables"]["courses"]["Row"]) => void;
+  onSalvarEdicao?: (dados: DadosFormularioCurso) => Promise<Database["public"]["Tables"]["courses"]["Row"]>;
+  onAlterado?: (alterado: boolean) => void;
+  onOcupado?: (ocupado: boolean) => void;
+  disabled?: boolean;
+}) {
+
+  const [titulo, setTitulo] = useState(inicial?.titulo ?? "");
+  const [slug, setSlug] = useState(inicial?.slug ?? "");
+  const [slugEditado, setSlugEditado] = useState(!!inicial);
+  const [descricao, setDescricao] = useState(inicial?.descricao ?? "");
+  const [categoria, setCategoria] = useState(inicial?.categoria ?? "");
+  const [tags, setTags] = useState<string[]>(inicial?.tags ?? []);
+  const [visibilidade, setVisibilidade] = useState<"public" | "private">(inicial?.visibilidade ?? "public");
+  const [modulos, setModulos] = useState<RascunhoModulo[]>(inicial?.modulos ?? [moduloVazio()]);
   const [erroForm, setErroForm] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
 
   const slugEfetivo = useMemo(() => (slugEditado ? slug : gerarSlug(titulo)), [slug, slugEditado, titulo]);
+  useEffect(() => {
+    if (!inicial) return;
+    onAlterado?.(JSON.stringify({ titulo, slug: slugEfetivo, descricao, categoria, tags, visibilidade, status: inicial.status, modulos }) !== JSON.stringify(inicial));
+  }, [inicial, titulo, slugEfetivo, descricao, categoria, tags, visibilidade, modulos, onAlterado]);
+  useEffect(() => { onOcupado?.(salvando); }, [salvando, onOcupado]);
 
   // ----- Atualizadores imutáveis de módulos/aulas/questões -----
   function atualizarModulo(mi: number, patch: Partial<RascunhoModulo>) {
@@ -169,6 +191,7 @@ export default function CriarCurso() {
     if (!slugEfetivo) return "O slug não pode ficar vazio.";
     if (modulos.length === 0) return "Adicione ao menos um módulo.";
     for (const [mi, m] of modulos.entries()) {
+      if (m.bloqueado) continue;
       if (!m.titulo.trim()) return `Informe o título do módulo ${mi + 1}.`;
       if (m.aulas.length === 0) return `O módulo "${m.titulo}" precisa de ao menos uma aula.`;
       for (const [li, a] of m.aulas.entries()) {
@@ -184,6 +207,7 @@ export default function CriarCurso() {
   }
 
   async function handleSalvar(status: StatusCurso) {
+    if (salvando || disabled) return;
     setErroForm(null);
     const erro = validar();
     if (erro) {
@@ -197,8 +221,7 @@ export default function CriarCurso() {
       const criadorId = userData.user?.id;
       if (!criadorId) throw new Error("Sessão expirada. Faça login novamente.");
 
-      const tags = tagsTexto.split(",").map((t) => t.trim()).filter(Boolean);
-      const curso = await salvarCurso({
+      const dados = {
         criadorId,
         titulo: titulo.trim(),
         slug: slugEfetivo,
@@ -208,9 +231,10 @@ export default function CriarCurso() {
         visibilidade,
         status,
         modulos,
-      });
+      };
+      const curso = onSalvarEdicao ? await onSalvarEdicao(dados) : await salvarCurso(dados);
 
-      navigate("/catalogo", { state: { cursoCriadoId: curso.id } });
+      onSalvo(curso);
     } catch (err) {
       const causa = mensagemDoErro(err);
       setErroForm(/duplicate|unique/i.test(causa) ? "Já existe um curso com esse slug. Escolha outro." : `Não foi possível salvar o curso: ${causa}`);
@@ -219,20 +243,20 @@ export default function CriarCurso() {
   }
 
   return (
-    <PageLayout variant="bare">
       <div className="criar-curso">
         <div className="criar-curso__main">
           <div className="criar-curso__brilho" />
 
           <header className="criar-curso__cabecalho">
             <div>
-              <p className="criar-curso__caminho">PLATAFORMA / CATÁLOGO / <span>CRIAR CURSO</span></p>
-              <h1 className="criar-curso__titulo">Criar curso</h1>
-              <p className="criar-curso__subtitulo">Monte seus módulos, aulas e questões. Salve como rascunho ou publique no catálogo.</p>
+              <p className="criar-curso__caminho">PLATAFORMA / CATÁLOGO / <span>{inicial ? "EDITAR CURSO" : "CRIAR CURSO"}</span></p>
+              <h1 className="criar-curso__titulo">{inicial ? "Editar curso" : "Criar curso"}</h1>
+              <p className="criar-curso__subtitulo">{inicial?.status === "published" ? `Atualize os dados do curso e adicione módulos.${modulos.some((modulo) => modulo.bloqueado) ? " Módulos existentes permanecem somente para leitura." : ""}` : "Monte seus módulos, aulas e questões. Salve como rascunho ou publique no catálogo."}</p>
             </div>
           </header>
 
           {/* ----- Informações gerais ----- */}
+          <fieldset disabled={salvando || disabled} className="criar-curso__fieldset">
           <section className="criar-curso__cartao">
             <h2 className="criar-curso__cartao-titulo">Informações gerais</h2>
             <div className="criar-curso__grade-campos">
@@ -261,11 +285,7 @@ export default function CriarCurso() {
                 <input className="criar-curso__input" value={categoria} onChange={(e) => setCategoria(e.target.value)} placeholder="Ex.: Tecnologia" />
               </label>
 
-              <label className="criar-curso__campo">
-                <span className="criar-curso__rotulo-campo">Tags</span>
-                <input className="criar-curso__input" value={tagsTexto} onChange={(e) => setTagsTexto(e.target.value)} placeholder="python, iniciante" />
-                <small className="criar-curso__dica">Separe por vírgulas.</small>
-              </label>
+              <CourseTags value={tags} onChange={setTags} disabled={salvando || disabled} />
 
               <label className="criar-curso__campo">
                 <span className="criar-curso__rotulo-campo">Visibilidade</span>
@@ -279,7 +299,8 @@ export default function CriarCurso() {
 
           {/* ----- Módulos ----- */}
           {modulos.map((modulo, mi) => (
-            <section key={mi} className="criar-curso__cartao criar-curso__modulo" style={{ borderLeft: `4px solid ${modulo.cor || COR_PADRAO}` }}>
+            <fieldset disabled={modulo.bloqueado} key={modulo.id ?? mi} className="criar-curso__cartao criar-curso__modulo" style={{ borderLeft: `4px solid ${modulo.cor || COR_PADRAO}` }}>
+              {modulo.bloqueado && <p>Conteúdo publicado: disponível somente para leitura.</p>}
               <div className="criar-curso__cartao-cabecalho">
                 <h2 className="criar-curso__cartao-titulo">Módulo {mi + 1}</h2>
                 {modulos.length > 1 && (
@@ -382,28 +403,28 @@ export default function CriarCurso() {
               >
                 <Icone nome="plus" tamanho={15} /> Adicionar aula
               </button>
-            </section>
+            </fieldset>
           ))}
 
           <button type="button" className="criar-curso__botao-secundario criar-curso__add-modulo" onClick={() => setModulos((prev) => [...prev, moduloVazio()])}>
             <Icone nome="plus" tamanho={16} /> Adicionar módulo
           </button>
+          </fieldset>
 
           {erroForm && <p className="criar-curso__erro" role="alert">{erroForm}</p>}
 
           <div className="criar-curso__acoes">
-            <button type="button" className="criar-curso__botao-secundario" disabled={salvando} onClick={() => navigate("/catalogo")}>
+            <button type="button" className="criar-curso__botao-secundario" disabled={salvando || disabled} onClick={onCancelar}>
               Cancelar
             </button>
-            <button type="button" className="criar-curso__botao-secundario" disabled={salvando} onClick={() => void handleSalvar("draft")}>
+            {inicial?.status !== "published" && <button type="button" className="criar-curso__botao-secundario" disabled={salvando || disabled} onClick={() => void handleSalvar("draft")}>
               Salvar rascunho
-            </button>
-            <button type="button" className="criar-curso__botao-primario" disabled={salvando} onClick={() => void handleSalvar("published")}>
-              {salvando ? "Salvando..." : "Publicar"} <Icone nome="arrow" tamanho={17} />
+            </button>}
+            <button type="button" className="criar-curso__botao-primario" disabled={salvando || disabled} onClick={() => void handleSalvar("published")}>
+              {salvando ? "Salvando..." : inicial?.status === "published" ? "Salvar alterações" : "Publicar"} <Icone nome="arrow" tamanho={17} />
             </button>
           </div>
         </div>
       </div>
-    </PageLayout>
   );
 }

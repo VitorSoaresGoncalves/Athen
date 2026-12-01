@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { CourseTags } from '../components/course-tags/CourseTags'
 import {
   avaliacaoRepository,
   aulaRepository,
@@ -60,7 +61,7 @@ type FormSala = { name: string; access_code: string; course_id: string }
 type FormMatricula = { course_id: string; status: EnrollmentStatus; rating: string }
 
 const initialUsuario: FormUsuario = { email: 'a@a', password: '123456', display_name: 'jorge', username: 'aaaa', bio: 'aaa' }
-const initialCurso: FormCurso = { title: 'aaa', slug: 'zzz', description: 'zzz', category: 'zz', tags: 'zzz', cover_url: '', status: 'draft', visibility: 'public' }
+const initialCurso: FormCurso = { title: 'aaa', slug: 'zzz', description: 'zzz', category: 'zz', tags: '', cover_url: '', status: 'draft', visibility: 'public' }
 const initialModulo: FormModulo = { course_id: '', title: 'zz', description: 'zz', color: '#ffffff', position: '0' }
 const initialAula: FormAula = { module_id: '', title: 'zzzz', content: 'zzz', position: '0', status: 'draft' }
 const initialQuestao: FormQuestao = { lesson_id: '', prompt: 'zzzzz', type: 'multiple_choice', xp_value: '1', position: '0', config: configToText(configTemplates.multiple_choice) }
@@ -510,9 +511,7 @@ export function CrudConsole() {
           <Field label="Categoria" help="Ex.: Programação, Design, Data Science">
             <input value={fCurso.category} onChange={(event) => setFCurso({ ...fCurso, category: event.target.value })} />
           </Field>
-          <Field label="Tags" help="Tags do curso (separadas por vírgula).">
-            <input value={fCurso.tags} onChange={(event) => setFCurso({ ...fCurso, tags: event.target.value })} placeholder="javascript, frontend, web" />
-          </Field>
+          <CourseTags value={fCurso.tags.split(',').map(tag => tag.trim()).filter(Boolean)} onChange={tags => setFCurso({ ...fCurso, tags: tags.join(',') })} />
           <Field label="URL da capa" help="Endereço da imagem de capa do curso.">
             <input type="url" value={fCurso.cover_url} onChange={(event) => setFCurso({ ...fCurso, cover_url: event.target.value })} placeholder="https://..." />
           </Field>

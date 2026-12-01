@@ -21,6 +21,12 @@ const date = '2026-11-01T12:00:00Z'
 
 export function platformData(): Record<string, Row[]> {
   return {
+    course_tags: [
+      { name: 'iniciante', label: 'Iniciante', position: 320 },
+      { name: 'programacao', label: 'Programação', position: 10 },
+      { name: 'python', label: 'Python', position: 30 },
+      { name: 'logica', label: 'Lógica de programação', position: 20 },
+    ],
     profiles: [
       { id: ids.user, display_name: 'Carla Estudante', username: 'carla', role: 'student', xp_global: 0, level: 1, streak_count: 0, bio: 'Aprendendo com Athen', notification_preferences: {}, avatar_url: null, banner_url: null, created_at: date },
       { id: ids.educator, display_name: 'Ana Educadora', username: 'ana', role: 'educator', xp_global: 0, level: 1, streak_count: 0, created_at: date },
@@ -119,6 +125,11 @@ export async function installPlatform(page: Page, authenticated = true) {
         rows = rows.slice(0, Number(url.searchParams.get('limit') ?? rows.length))
       }
       if (call.method === 'HEAD') return route.fulfill({ status: 200, headers: { 'content-range': `0-${Math.max(0, rows.length - 1)}/${rows.length}` } })
+      if (call.method === 'GET' && request.headers()['prefer']?.includes('count=exact')) {
+        const offset = Number(url.searchParams.get('offset') ?? 0)
+        const limit = Number(url.searchParams.get('limit') ?? 1000)
+        return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-expose-headers': 'content-range', 'content-range': `${offset}-${Math.max(offset, offset + Math.min(limit, rows.length - offset) - 1)}/${rows.length}` }, body: JSON.stringify(rows.slice(offset, offset + limit)) })
+      }
       let result = rows
       if (call.method === 'POST') {
         const payload: Row[] = Array.isArray(call.body) ? call.body : [call.body]
