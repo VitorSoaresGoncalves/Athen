@@ -20,14 +20,14 @@ export default function Header({ me, loggedIn, sessionReady, onSignOut }: Header
   return (
     <>
       <header
-        className="sticky top-0 z-50 flex items-center justify-between px-6 md:px-16 py-4"
+        className="home-header sticky top-0 z-50 flex items-center justify-between px-6 lg:px-16 py-4"
         style={{
           background: "rgba(14,8,32,0.92)",
           backdropFilter: "blur(12px)",
           borderBottom: "1px solid rgba(164,134,213,0.15)",
         }}
       >
-        <a href="/" className="flex items-center gap-2 select-none">
+        <a href="/" className="home-header__brand flex items-center gap-2 select-none">
           <img src={logoColor} alt="Athen logo" className="w-9 h-9 rounded-xl object-cover" />
           <span
             className="text-2xl font-bold tracking-tight"
@@ -37,7 +37,7 @@ export default function Header({ me, loggedIn, sessionReady, onSignOut }: Header
           </span>
         </a>
 
-        <nav className="hidden md:flex items-center gap-8">
+        <nav className="home-header__nav hidden md:flex items-center gap-8" aria-label="Navegação principal">
           {NAV_LINKS.map((l) => (
             <a
               key={l.label}
@@ -54,15 +54,15 @@ export default function Header({ me, loggedIn, sessionReady, onSignOut }: Header
           ))}
         </nav>
 
-        <div className="hidden md:flex items-center gap-3">
+        <div className="home-header__account hidden md:flex items-center gap-3">
           {!sessionReady ? null : loggedIn ? (
             <>
-              <span className="text-sm" style={{ fontFamily: "var(--font-ui)", color: "#C9B8E8" }}>
+              <span className="min-w-0 truncate text-sm" style={{ fontFamily: "var(--font-ui)", color: "#C9B8E8" }}>
                 {me ? `${greeting} · Nível ${me.level}` : greeting}
               </span>
               <button
                 onClick={onSignOut}
-                className="text-sm px-4 py-2 rounded-full transition-opacity hover:opacity-80"
+                className="shrink-0 text-sm px-4 py-2 rounded-full transition-opacity hover:opacity-80"
                 style={{ fontFamily: "var(--font-ui)", color: "#A486D5", border: "1px solid #A486D5" }}
               >
                 Sair
@@ -72,14 +72,14 @@ export default function Header({ me, loggedIn, sessionReady, onSignOut }: Header
             <>
               <button
                 onClick={() => navigate(ROUTES.login)}
-                className="text-sm px-4 py-2 rounded-full transition-opacity hover:opacity-80"
+                className="shrink-0 whitespace-nowrap text-sm px-4 py-2 rounded-full transition-opacity hover:opacity-80"
                 style={{ fontFamily: "var(--font-ui)", color: "#A486D5", border: "1px solid #A486D5" }}
               >
                 Entrar
               </button>
               <button
                 onClick={() => navigate(ROUTES.register)}
-                className="text-sm px-5 py-2 rounded-full font-semibold transition-transform hover:scale-105"
+                className="shrink-0 whitespace-nowrap text-sm px-5 py-2 rounded-full font-semibold transition-transform hover:scale-105"
                 style={{ fontFamily: "var(--font-ui)", background: "#FFCC00", color: "#54318C" }}
               >
                 Começar grátis
@@ -102,6 +102,7 @@ export default function Header({ me, loggedIn, sessionReady, onSignOut }: Header
             <a
               key={l.label}
               href={l.to}
+              className="text-center"
               onClick={(e) => {
                 e.preventDefault();
                 setMenuOpen(false);

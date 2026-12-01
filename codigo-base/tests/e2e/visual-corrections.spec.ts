@@ -10,6 +10,9 @@ test('dashboard ocupa viewport com controles sobrepostos e seletor sem escala', 
     await expect(page.getByRole('heading', { name: 'Primeira aula', exact: true })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(viewport.height + 1)
     const selector = await page.locator('.dashboard-course-trigger').boundingBox()
+    const selectorIcon = await page.locator('.dashboard-course-trigger > svg').boundingBox()
+    expect(Math.abs(selectorIcon!.x + selectorIcon!.width / 2 - (selector!.x + selector!.width / 2))).toBeLessThan(0.5)
+    expect(Math.abs(selectorIcon!.y + selectorIcon!.height / 2 - (selector!.y + selector!.height / 2))).toBeLessThan(0.5)
     const notebook = await page.locator('.course-notebook-trigger').boundingBox()
     if (viewport.width <= 760) {
       expect(notebook!.y).toBeGreaterThanOrEqual(selector!.y + selector!.height + 8)
@@ -30,12 +33,11 @@ test('dashboard ocupa viewport com controles sobrepostos e seletor sem escala', 
     expect(activeNode!.y + activeNode!.height).toBeLessThanOrEqual(footer!.y)
     if (viewport.width <= 760) {
       const bell = await page.getByRole('link', { name: /Notificações/ }).boundingBox()
-      const avatar = await page.getByRole('button', { name: 'Abrir opções de conta' }).boundingBox()
+      await expect(page.getByRole('button', { name: 'Abrir opções de conta' })).toBeHidden()
       const toggle = await page.getByRole('button', { name: 'Abrir navegação' }).boundingBox()
-      for (const gap of [avatar!.x - bell!.x - bell!.width, toggle!.x - avatar!.x - avatar!.width]) {
-        expect(gap).toBeGreaterThanOrEqual(8)
-        expect(gap).toBeLessThanOrEqual(16)
-      }
+      const gap = toggle!.x - bell!.x - bell!.width
+      expect(gap).toBeGreaterThanOrEqual(8)
+      expect(gap).toBeLessThanOrEqual(16)
     }
     await page.locator('.dashboard-course-trigger').click()
     const cards = page.locator('.dashboard-picker__list > button')

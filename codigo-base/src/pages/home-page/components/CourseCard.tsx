@@ -63,7 +63,7 @@ export default function CourseCard({ course: c, loggedIn }: CourseCardProps) {
           className="font-semibold text-sm px-5 py-2 rounded-full"
           style={{ background: "#FFCC00", color: "#54318C", fontFamily: "var(--font-ui)" }}
         >
-          {loggedIn ? "Ver cursos" : "Criar conta para começar"}
+          {loggedIn ? "Ver catálogo" : "Criar conta para começar"}
         </span>
       </div>
     </button>

@@ -37,7 +37,7 @@
   cursor: pointer;
 }
 /* Avatar do header (celular): mesmo tamanho e borda do botão de notificações. */
-.sidebarL__avatar-wrap { display: flex; }
+.sidebarL__avatar-wrap { display: flex; flex-shrink: 0; align-items: center; margin-left: 4px; }
 .sidebarL__avatar {
   display: inline-flex;
   align-items: center;
@@ -77,10 +77,12 @@
     order: 0;
     margin: 0;
     width: min(260px, calc(100vw - 32px));
+    max-height: calc(100dvh - 80px);
+    overflow-y: auto;
   }
 }
 /* 320px: logo + 3 botões não cabem com o texto "athen". */
 @media (max-width: 360px) {
   .sidebarL__header-actions { gap: 8px; }
-  .sidebarL__branch-text { display: none; }
+
 }

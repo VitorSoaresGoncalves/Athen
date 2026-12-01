@@ -36,7 +36,7 @@ async function open() {
   return { ...view, trigger }
 }
 
-it('mantém editor, rascunho e foco no resize, limita janela e recupera por clique', async () => {
+it('preserva editor, rascunho e foco ao limitar a janela automaticamente', async () => {
   await open()
   const editor = screen.getByRole('textbox', { name: 'Anotações' })
   fireEvent.change(editor, { target: { value: 'Rascunho preservado' } })
@@ -50,7 +50,7 @@ it('mantém editor, rascunho e foco no resize, limita janela e recupera por cliq
   expect(editor).toHaveValue('Rascunho preservado')
   expect(editor).toHaveFocus()
   expect(screen.getByRole('dialog')).toHaveStyle({ left: '8px', top: '8px', width: '304px', height: '185px' })
-  await userEvent.click(screen.getByRole('button', { name: 'Ajustar à tela' }))
+  expect(screen.queryByRole('button', { name: /Ajustar/ })).not.toBeInTheDocument()
   expect(api.save).not.toHaveBeenCalled()
   expect(api.pages).toHaveBeenCalledTimes(1)
 })
@@ -75,16 +75,9 @@ it('falha de salvar não cria página nem troca notebook e cancelar conserva edi
   expect(editor).toHaveValue('Não perder')
 })
 
-it('aplica geometria numérica, recusa vazio e fecha sem trap devolvendo foco', async () => {
+it('fecha sem trap e devolve foco ao gatilho', async () => {
   const { trigger } = await open()
   expect(screen.getByRole('button', { name: 'Fechar notebook' })).toHaveFocus()
-  await userEvent.click(screen.getByRole('button', { name: 'Ajustar janela' }))
-  fireEvent.change(screen.getByLabelText('Largura'), { target: { value: '' } })
-  fireEvent.submit(screen.getByRole('button', { name: 'Aplicar' }).closest('form')!)
-  expect(screen.getByRole('alert')).toHaveTextContent('válidas')
-  fireEvent.change(screen.getByLabelText('Largura'), { target: { value: '300' } })
-  fireEvent.submit(screen.getByRole('button', { name: 'Aplicar' }).closest('form')!)
-  expect(screen.getByRole('dialog')).toHaveStyle({ width: '300px' })
   await userEvent.click(screen.getByRole('button', { name: 'Fechar notebook' }))
   expect(trigger).toHaveFocus()
 })

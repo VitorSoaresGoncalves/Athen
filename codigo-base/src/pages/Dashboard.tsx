@@ -660,13 +660,18 @@ export default function Dashboard({ courseId }: DashboardProps) {
   const courseTrigger = (
     <button
       type="button"
-      className="dashboard-course-trigger z-20 inline-flex items-center gap-2 rounded-lg border border-[rgba(193,150,255,0.34)] bg-[rgba(87,46,151,0.22)] px-3 py-1.5 text-left text-[#ffcc00] transition-colors hover:border-[#A486D5] hover:bg-[rgba(87,46,151,0.42)] focus:outline-none focus:ring-2 focus:ring-[#A486D5]/60"
+      className="dashboard-course-trigger z-20 inline-flex items-center justify-center rounded-lg border border-[rgba(193,150,255,0.34)] bg-[rgba(87,46,151,0.22)] p-0 text-[#ffcc00] transition-colors hover:border-[#A486D5] hover:bg-[rgba(87,46,151,0.42)] focus:outline-none focus:ring-2 focus:ring-[#A486D5]/60"
       onClick={() => setCoursePickerOpen(true)}
       aria-haspopup="dialog"
       aria-expanded={coursePickerOpen}
       aria-label="Abrir seletor de cursos e salas"
     >
-      <span aria-hidden="true" className="flex h-6 w-6 flex-none items-center justify-center text-xl leading-none text-[#f4eeff]">≡</span>
+      <svg aria-hidden="true" className="h-6 w-6 flex-none text-[#f4eeff]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+      </svg>
     </button>
   );
 

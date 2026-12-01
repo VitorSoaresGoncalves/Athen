@@ -84,7 +84,7 @@ export default function HeroSection({ stats, loading, loggedIn }: HeroSectionPro
             className="text-sm font-semibold px-6 py-3 rounded-full transition-transform hover:scale-105"
             style={{ background: "#FFCC00", color: "#54318C", fontFamily: "var(--font-ui)" }}
           >
-            Explorar cursos
+            Ver cursos em destaque
           </button>
         ) : (
           <form
