@@ -15,6 +15,11 @@ const sessionId = ids.reviewSession
 const questionId = ids.question
 const expiresAt = '2026-12-01T12:00:00.000Z'
 
+test.beforeEach(async ({ page }) => {
+  // Fixtures vigentes e expiradas mantêm o mesmo significado em qualquer data.
+  await page.clock.setFixedTime(new Date('2026-11-20T12:00:00.000Z'))
+})
+
 const occurrence = (overrides: Record<string, unknown> = {}) => ({
   occurrence_id: occurrenceId,
   period_index: 1,
