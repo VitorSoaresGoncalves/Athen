@@ -1,5 +1,41 @@
 # Testes e validações
 
+## Sidebar estável ao abrir a conta — 01/12/2026
+
+O teste focal reproduziu a rolagem extra em 1280×650: sidebar externa de **260px**, card de 232×126px e área rolável aumentando de **650 para 788px** ao abrir as opções. Nesse Chromium com barra sobreposta, a largura do card não mudou; o consumo de largura pela barra nativa em outros navegadores é uma explicação compatível com o relato, sem validação nesses navegadores. A causa confirmada foi a entrada do menu no fluxo. Agora ele se sobrepõe acima do card no desktop; a rolagem necessária por altura curta recebe barra fina com a paleta da página.
+
+Passaram os **dois cenários geométricos** de [sidebar-profile-layout.spec.ts](../codigo-base/tests/e2e/sidebar-profile-layout.spec.ts), em 1280×650 e 1280×500: largura de 260px, card e largura útil estáveis, altura rolável sem aumento, opções alcançáveis e Escape com retorno de foco. Passaram também lint, **80 Vitest**, tipos dos testes e o build executado pelo servidor do teste focal. Não houve matriz visual, inspeção de screenshots ou testes em outros navegadores. Fixtures HTTP locais não acessam o banco real. Alterações preservadas localmente, sem commit/push.
+
+## Fechar dentro do cartão de revisão — 01/12/2026
+
+O botão de fechar do popup de revisão do Dashboard foi movido para o próprio cartão interno, no canto superior direito, com espaço reservado no cabeçalho. A estrutura mantém esse botão como primeiro controle para o foco inicial e conserva a ação de fechamento existente. Passaram lint, **80 Vitest**, tipos dos testes, build e conferência do diff. A inspeção foi de estrutura/código; navegador/E2E e aparência final ficam para conferência manual, conforme preferência do usuário. Alteração local, sem commit/push.
+
+## Publicação remota de cursos privados e tutorial (0054–0057) — 01/12/2026
+
+Solicitação explícita de push das migrações locais. O projeto vinculado `testeAthen` corresponde à API configurada no cliente. A leitura inicial confirmou histórico até `0053`, ausência das cinco funções novas, 145 perfis, zero contas sem perfil, três matrículas no tutorial e uma matrícula ausente para criador privado. O dry-run listou somente `0054–0057`.
+
+As quatro fontes foram executadas no remoto dentro de transação com rollback, sem contas ou conteúdo fictícios. O ensaio criou as **143 matrículas previstas** (142 no tutorial e uma de criador privado), preservando integralmente os 145 perfis/XP, os cursos, as 26 matrículas anteriores e as políticas preexistentes. Verificações compararam corpos normalizados por hash das cinco funções, `SECURITY DEFINER`/invoker, `search_path`, ACLs, cinco triggers e quatro políticas de leitura. O ensaio passou e foi revertido antes do push definitivo.
+
+`supabase db push --linked --skip-vault --yes` aplicou `0054`, `0055`, `0056` e `0057`, sem seeds ou roles extras. A leitura pós-aplicação confirmou versão **0057**, **169 matrículas totais**, **145 no tutorial**, zero perfis sem matrícula no tutorial e zero criadores privados sem matrícula. As definições/permissões conferem com as fontes; o dry-run final retornou **Remote database is up to date**. Todos esses comandos concluíram com saída zero.
+
+Os gates de cliente e SQL local da etapa anterior continuam registrados abaixo; não foram repetidos testes visuais/navegador nesta publicação. Código e documentação permanecem locais, sem commit/push Git. Scripts de ensaio e conferência estão em `.scratch/catalogo-incrementos/remote/`, fora dos clones.
+
+## Notebook, iniciais e matrícula no tutorial — parte 2, 01/12/2026
+
+Alterações locais na mesma branch, preservando a parte 1 e sem commit/push. O título do notebook abre `NotebookPicker`, uma lista desenhada com a paleta de papel. Catálogo, detalhe e seletor de cursos do Dashboard usam `IconeCurso`, com a inicial do título. A leitura de metadados do remoto identificou **Primeiros Passos no Athen** como tutorial canônico; não houve escrita de matrículas nem aplicação de migrações no remoto.
+
+As migrações `0056–0057` foram aplicadas somente ao Supabase descartável local. `test:tutorial-enrollment` verifica cadastro por `auth.users` e matrícula legível, curso ausente, rascunho/privado, homônimo com outro ID, inserção/publicação tardia, renomeação, permissões e recusa do ID reservado para cliente comum. O upgrade executa a fonte real da `0056` sobre fixtures legadas, comparando matrículas e perfis completos antes/depois, com rollback. Duas corridas entre conexões reais observam a espera pelo advisory lock, com cadastro antes e depois da publicação; conferem matrícula única e removem as fixtures próprias. Se houver tutorial preexistente no banco local, somente essas corridas adicionais são puladas para preservá-lo; nesta execução ambas passaram.
+
+Passaram lint, **80 Vitest em 14 arquivos**, tipos dos testes, build (inclui tipos da aplicação), compilação estrita separada do harness TypeScript e `test:db` completo. A pilha local foi encerrada com backup e volumes preservados. O seletor tem cobertura de setas/Home/End, seleção por Enter, Tab/clique externo, Escape da lista inclusive após Shift+Tab, retorno de foco e cancelar/descartar/falha de salvar conservando rascunho. Os seletores de E2E foram adaptados à nova lista; não houve execução de navegador/E2E ou inspeção visual, conforme preferência do usuário. A aparência final aguarda conferência manual; o aviso conhecido de bundle acima de 500 kB permanece.
+
+## Gerenciador e acesso a cursos privados — parte 1, 01/12/2026
+
+Na mesma branch `issue/auditoria-pendencias-interface`, sem commit/push, o gerenciador recebeu cabeçalho, lista rolável, cartões e rodapé alinhados ao Catálogo. A listagem combina publicados públicos e matrículas individuais; privados próprios aparecem somente em **Meus cursos**. A matrícula automática do criador e a leitura pelo educador/membros ativos da sala foram ensaiadas apenas no banco local descartável, com as migrações `0054–0055`. O remoto permanece sem este incremento.
+
+O teste focal do Catálogo falhou antes da correção por não encontrar o card privado em **Meus cursos**, mesmo com matrícula ativa; passou após ajustar a consulta. O harness SQL novo falhou antes da migração (`P0004`, asserção de matrícula do criador) e passou depois. O gate inclui criação autenticada, rascunho, mudança para privado, preservação de matrícula, recusa de matrícula por terceiro, leitura do conteúdo na sala sem matrícula individual/edição, retirada de leitura ao remover membro/desvincular curso e exclusão em cascata. O ensaio de upgrade executa a fonte real da `0054` em transação revertida, sobre fixtures legadas sem trigger, preservando matrículas concluídas/abandonadas, datas e progresso.
+
+Passaram lint, **77 Vitest em 14 arquivos**, tipos dos testes, build (inclui tipos da aplicação) e `test:db` completo, com concorrência real. A pilha local foi encerrada com backup e volumes preservados. Permanece o aviso conhecido de bundle acima de 500 kB. Não houve rodada de navegador/E2E ou inspeção visual, conforme preferência do usuário; aparência final fica para conferência manual. Notebook, iniciais dos cursos e matrícula automática no tutorial pertencem à parte 2 e ainda não foram alterados nesta etapa.
+
 ## Recuperação remota do XP antigo — 01/12/2026
 
 Pedido explícito do usuário após o push de `0051–0053`. A definição/permissões das funções foram conferidas novamente antes da execução. O dry-run da RPC oficial `reconcile_room_xp_isolation(true,null)` avaliou 11 tentativas: oito sem diferença e três com crédito positivo, totalizando **14 XP**, dois participantes e duas salas. As três tentativas tinham histórico anterior em outro contexto. Não houve registro marcado para revisão manual.
@@ -183,7 +219,7 @@ O [Husky](../codigo-base/.husky/pre-commit) executa somente lint-staged/ESLint n
 
 ## Interface determinística
 
-O pipeline SQL `test:db` também encerra com `npm run test:read-models`: o runner em [testes-leituras](../codigo-base/supabase/testes-leituras/run-harness.ts) executa o harness da issue 56 e o catálogo da 0047, em série e com rollback. Recusa alvo diferente de `127.0.0.1:55322/postgres`; exige o banco local descartável com `0001–0047`. Não imprime credenciais. Esse gate também participa do job de integração que já chama `test:db`.
+O pipeline SQL `test:db` inclui `npm run test:read-models`: o runner em [testes-leituras](../codigo-base/supabase/testes-leituras/run-harness.ts) executa o harness da issue 56 e o catálogo da 0047, em série e com rollback. Recusa alvo diferente de `127.0.0.1:55322/postgres`; usa o banco local descartável com as migrações atuais. Não imprime credenciais. Esse gate também participa do job de integração que já chama `test:db`.
 
 As fixtures HTTP incluem `catalog_course_feed` com DTOs controlados, sem recalcular o algoritmo SQL. O E2E do catálogo usa o painel de filtros atual e confere retorno de foco por Escape; o da landing verifica “Ver todos” até `/catalogo` autenticado. A nova descrição do ranking distingue notas publicadas sem corte temporal e matrículas dos últimos sete dias.
 
@@ -248,7 +284,7 @@ npm run test:db
 npm run test:e2e:live
 ```
 
-`test:db` executa **`test:issue42 && test:issue47 && test:read-models`**, em série e interrompendo em falha. O [runner da issue 42](../codigo-base/supabase/testes-issue-42/run-harness.ts) executa `harness.sql`, `live-standings.sql`, `missions.sql` e `review-fixes.sql`. Habilita asserções PL/pgSQL, limita conexão/query e reverte os ensaios. O quarto script recebe a transação pelo runner. Há limpeza temporária de tabelas em alguns ensaios: rollback não elimina bloqueios/interferência durante a execução; mantenha o alvo isolado.
+`test:db` executa **`test:issue42 && test:issue47 && test:read-models && test:empty-room && test:course-editor && test:xp-context && test:tutorial-enrollment`**, em série e interrompendo em falha. O [runner da issue 42](../codigo-base/supabase/testes-issue-42/run-harness.ts) executa `harness.sql`, `live-standings.sql`, `missions.sql` e `review-fixes.sql`. Habilita asserções PL/pgSQL, limita conexão/query e reverte os ensaios. O quarto script recebe a transação pelo runner. Há limpeza temporária de tabelas em alguns ensaios: rollback não elimina bloqueios/interferência durante a execução; mantenha o alvo isolado.
 
 A [jornada real](../codigo-base/tests/live/local-study.spec.ts) usa [configuração própria](../codigo-base/playwright.live.config.ts), preview em 4175 e URL/chave da pilha **local**, obtidas sem imprimir segredos por `supabase status -o json`. Recusa API não loopback. Cadastra uma conta aleatória, faz login, matricula-se no curso do seed, responde uma aula, verifica XP/progresso após reload, lê missões e sai. Não usa interceptação HTTP ou sessão fictícia. Não gera traces de credenciais; mantém screenshots de falha. Sem backend local, falha explicitamente na preparação.
 

@@ -14,6 +14,8 @@ A proteção de rota verifica sessão, não permissão de administrador. A autor
 
 No dashboard, a ausência de matrícula e sala mantém a pessoa na página e apresenta o aviso de matrícula com um link para `/catalogo`. Uma sala com curso disponível pode fornecer a trilha inicial mesmo sem matrícula individual. Links para explorar cursos também usam a rota `/catalogo`, definida em `Hub.tsx`.
 
+O cadastro percorre `auth.users` → `handle_new_user` → `profiles`. A `0056` matricula o perfil no tutorial canônico publicado/público e recupera contas existentes, preservando matrículas anteriores. Se o curso chegar depois, sua inserção/publicação também atende os perfis. A identidade reservada do tutorial é protegida pela `0057`; regras, ausência do curso e estado de aplicação ficam em [Banco de dados](banco-de-dados/documentacao-bd.md).
+
 ## Onde localizar uma mudança
 
 Caminhos abaixo são relativos a `codigo-base/`.
@@ -22,7 +24,7 @@ Caminhos abaixo são relativos a `codigo-base/`.
 | --- | --- | --- |
 | Rotas e sessão | `src/Hub.tsx`, `src/components/SupabaseConnect.tsx` | Rotas públicas/internas, redirecionamento sem sessão e listeners |
 | Consultas e RPCs | `src/data/repositories.ts`, `src/lib/supabase.ts` | Acesso tipado ao banco e tradução de erros |
-| Catálogo e matrícula | `src/pages/Catalogo.tsx`, `src/components/catalogo/CursoModal.tsx`/`CursoModal.css`, `Icone.tsx` | Página concentra listagem/filtros; detalhe concentra matrícula, aulas, revisão, avaliações e desempenho; card e popup compartilham o ícone |
+| Catálogo e matrícula | `src/pages/Catalogo.tsx`, `src/components/catalogo/CursoModal.tsx`/`CursoModal.css`, `src/components/course-icon/IconeCurso.tsx` | Página concentra listagem/filtros; detalhe concentra matrícula, aulas, revisão, avaliações e desempenho; card, popup e seletor do Dashboard compartilham a inicial do curso |
 | Criação/edição de cursos | `src/pages/criar-curso/CriarCurso.tsx`, `CourseEditorModal.tsx`, `src/components/course-tags/CourseTags.tsx` | Formulário compartilhado, popup preenchido, gerenciamento de cursos próprios/rascunhos, tags e exclusão confirmada |
 | Trilha de estudo | `src/pages/Dashboard.tsx` | Seleção de curso, composição de módulos/aulas, conclusões e geometria |
 | Execução da aula | `src/components/lesson/LessonModal.tsx` | Questões, entrada de resposta, tentativa, feedback e conclusão |
@@ -30,15 +32,17 @@ Caminhos abaixo são relativos a `codigo-base/`.
 | Salas | `src/pages/Salas.tsx` | Participação, criação, detalhe, avisos e missões |
 | Perfil e configuração | `src/pages/profile/Profile.tsx`, `src/pages/ConfigPage.tsx` | Edição de perfil, preferências e operações de conta |
 | Perfil compartilhado | `src/components/sidebar/SidebarLeft.tsx` | Cache próprio, assinantes e evento de atualização de perfil |
-| Caderno | `src/pages/Notebook.tsx`, `src/components/notebook/CursoNotebook.tsx`/`CursoNotebook.css`, `notebook-geometry.ts` | Estante separada; janela de curso não modal com clamp puro da área visível, editor único e proteção de rascunho |
+| Caderno | `src/pages/Notebook.tsx`, `src/components/notebook/CursoNotebook.tsx`/`CursoNotebook.css`, `NotebookPicker.tsx`/`NotebookPicker.css`, `notebook-geometry.ts` | Estante separada; janela não modal com clamp da área visível, seleção desenhada de cadernos, editor único e proteção de rascunho |
 | Social | `src/pages/Amigos.tsx`, `src/pages/Notificacoes.tsx` | Amizades e notificações |
 | Temporadas e classificação | `src/pages/Ligas.tsx` | Grupo, classificação, projeções e histórico de temporada |
-| Layout e tema | `src/components/layout/PageLayout.tsx`/`PageLayout.css`, `src/components/sidebar/SidebarLeft.tsx`/`SidebarLeft.css`, `src/index.css` | Reserva única pelo offset efetivo, largura física de 230px e disclosure móvel compartilhado; regras no [guia de estilos](estilo-padrao.md) e [responsividade](responsividade.md) |
+| Layout e tema | `src/components/layout/PageLayout.tsx`/`PageLayout.css`, `src/components/sidebar/SidebarLeft.tsx`/`SidebarLeft.css`, `src/index.css` | Reserva única pelo offset efetivo, largura física de 260px e disclosure móvel compartilhado; regras no [guia de estilos](estilo-padrao.md) e [responsividade](responsividade.md) |
 | Regras persistidas | `supabase/migrations/` | RLS, tentativas, XP, conclusões, rankings e demais regras SQL |
 
 A implementação atual concentra muita composição de dados nas telas. Não há uma pasta `src/domain/` nem TanStack Query neste checkout; referências antigas a esses módulos não descrevem a estrutura presente. `repositories.ts` é um arquivo compartilhado com vários módulos por conceito, e não há uma implementação intermediária de servidor Node no código consultado.
 
 ## Aula, conclusão e XP
+
+O Catálogo combina cursos públicos publicados com a consulta de matrículas individuais ativas/concluídas. A vitrine mantém somente os públicos publicados; **Meus cursos** também inclui os privados do próprio criador, com acesso ao detalhe e à trilha. A matrícula do criador é criada pelo trigger da `0054`, sem depender de uma segunda requisição do cliente. Participação em sala não é matrícula individual: a `0055` permite ao educador e aos membros ativos lerem o curso privado vinculado e seu conteúdo, que o Dashboard apresenta no contexto da sala. Desvincular o curso ou remover a participação encerra essa leitura quando não há outro vínculo válido. As permissões administrativas anteriores permanecem.
 
 No modo de aula, `LessonModal` carrega questões e inicia uma tentativa ao começar a atividade. Salva cada resposta, solicita feedback opcional e finaliza pela RPC `finalize_attempt`. O resultado oficial vem do banco. Para aula sem questões em curso, usa `complete_empty_lesson`, com zero XP.
 

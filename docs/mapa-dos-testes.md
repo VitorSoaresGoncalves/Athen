@@ -4,12 +4,18 @@
 
 O catálogo histórico abaixo é complementado pelos testes deste incremento. Resultados de execução e limites estão em [Testes](testes.md).
 
+[sidebar-profile-layout.spec.ts](../codigo-base/tests/e2e/sidebar-profile-layout.spec.ts) acrescenta dois casos focais de desktop, medindo largura externa, card e scrollport antes/depois de abrir a conta em 650/500px de altura, alcance das opções e retorno de foco por Escape. Não é comparação visual nem verificação em outros navegadores.
+
 | Camada | Cobertura acrescentada |
 | --- | --- |
 | Componentes | `CourseEditor.test.tsx`, `CourseTags.test.tsx`, `course-editor-read.test.ts` e regressões de `Modal.test.tsx`/`LessonModal.test.tsx`: IDs e rascunho, tags, bloqueio durante operação, foco/rolagem, árvore paginada com 1001 itens e aula vazia em sala. |
 | Navegador simulado | `course-editor.spec.ts`, `empty-room-lesson.spec.ts` e criação em `platform-pages.spec.ts`: edição por criador/admin, conteúdo publicado protegido, adição/exclusão, erro/retry, confirmação, tags, rolagem e persistência de conclusão após reload. |
-| SQL real | `test:empty-room` e `test:course-editor`, incluídos em `test:db`: ACL/RLS, migração, replay, isolamento por sala, XP/missões, transação e concorrência observada entre conexões. Os modos `--migration` ensaiam o upgrade com rollback antes da aplicação das respectivas migrações. |
+| SQL real | `test:empty-room` e `test:course-editor`, incluídos em `test:db`: ACL/RLS, migração, replay, isolamento por sala, XP/missões, transação e concorrência observada entre conexões. Cursos também cobre matrícula do criador privado, backfill preservando dados e leitura/revogação pela sala sem matrícula individual. Os modos `--migration` ensaiam o upgrade de aulas/tags com rollback; o upgrade de matrículas integra a execução normal de cursos. |
 | Jornada local real | `local-course-editor-room.spec.ts`: cadastro/login reais, edição/publicação com IDs preservados, tags, aula vazia em sala e exclusão confirmada; conferência SQL e limpeza de fixtures próprias. |
+
+O incremento seguinte acrescenta a lista desenhada do notebook em `CursoNotebook.test.tsx`, com teclado, fechamento hierárquico, foco e proteção de rascunho. `Catalogo.test.tsx` verifica a inicial do título no detalhe. Os seletores de `notebook-responsive.spec.ts` acompanham o novo widget; sua edição não comprova execução no navegador.
+
+[`test:tutorial-enrollment`](../codigo-base/supabase/testes-matricula-tutorial/run-harness.ts), incluído em `test:db`, verifica os triggers de cadastro/publicação, ID canônico reservado, ausência/renomeação, recuperação de contas existentes preservando matrículas/perfis e duas corridas reais de cadastro × publicação. SQL e upgrade usam rollback; corridas usam fixtures próprias e limpeza. Resultados e limites ficam em [Testes](testes.md).
 
 > **Referência atualizada na branch `issue/53-responsividade`, em 2026-11-24.** Catálogo conferido com os testes e configurações versionados nesta revisão. Resultados de execução estão na seção 6; configuração de CI não equivale a uma execução remota aprovada.
 
