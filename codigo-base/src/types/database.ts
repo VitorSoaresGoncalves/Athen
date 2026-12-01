@@ -1,4 +1,3 @@
-
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
@@ -1277,6 +1276,11 @@ isOneToOne: false
                            },
 "recompute_room_metrics":
 { Args: { "p_room_id": string,"p_user_id": string }; Returns: undefined
+                           },
+"reconcile_room_xp_isolation":
+{ Args: { "p_dry_run"?: boolean,"p_room_id"?: string }; Returns: {
+              "applied": boolean,"attempt_id": string,"delta": number,"note": string,"room_id": string,"user_id": string,"xp_after": number,"xp_before": number
+            }[]
                            },
 "record_xp_event":
 { Args: { "p_amount": number,"p_attempt_id"?: string,"p_context": Database["public"]['Enums']["xp_event_context"],"p_course_id"?: string,"p_idempotency_key": string,"p_mission_id"?: string,"p_occurred_at"?: string,"p_origin": Database["public"]['Enums']["xp_event_origin"],"p_room_id"?: string,"p_user_id": string }; Returns: string
