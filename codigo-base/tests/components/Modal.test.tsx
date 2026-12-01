@@ -57,3 +57,23 @@ it('clicar no conteúdo mantém o diálogo aberto', () => {
   fireEvent.mouseUp(action)
   expect(screen.getByRole('dialog', { name: 'Exemplo' })).toBeInTheDocument()
 })
+
+it('restaura a rolagem ao fechar duas camadas no mesmo render', () => {
+  function Stacked() {
+    const [open, setOpen] = useState(false)
+    return <><button onClick={() => setOpen(true)}>Abrir camadas</button>
+      {open && <Modal onFechar={() => setOpen(false)} ariaLabel="Detalhe"><button>Editar</button></Modal>}
+      {open && <Modal onFechar={() => setOpen(false)} ariaLabel="Editor" camada="acima"><button onClick={() => setOpen(false)}>Salvar e fechar</button></Modal>}
+    </>
+  }
+  const previous = document.body.style.overflow
+  try {
+    document.body.style.overflow = 'auto'
+    render(<Stacked />)
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir camadas' }))
+    expect(document.body.style.overflow).toBe('hidden')
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar e fechar' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(document.body.style.overflow).toBe('auto')
+  } finally { document.body.style.overflow = previous }
+})

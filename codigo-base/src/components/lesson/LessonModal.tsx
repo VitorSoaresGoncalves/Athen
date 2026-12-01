@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { lockBodyScroll } from "../../lib/body-scroll-lock";
 import {
   dominioRepository,
   questaoRepository,
@@ -396,12 +397,11 @@ export function LessonModal(props: LessonModalProps) {
       }
     }
 
-    const overflowAnterior = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlockScroll = lockBodyScroll();
     document.addEventListener("keydown", aoTeclar);
 
     return () => {
-      document.body.style.overflow = overflowAnterior;
+      unlockScroll();
       document.removeEventListener("keydown", aoTeclar);
       if (gatilho instanceof HTMLElement && gatilho.isConnected) gatilho.focus();
     };
