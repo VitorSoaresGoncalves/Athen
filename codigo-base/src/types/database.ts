@@ -153,14 +153,14 @@ isOneToOne: false
                   ]
                 },"completions": {
                   Row: {
-                    "attempt_id": string | null,"completed_at": string,"context": string,"id": string,"lesson_id": string,"user_id": string
+                    "attempt_id": string | null,"completed_at": string,"context": string,"id": string,"lesson_id": string,"room_id": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempt_id"?: string | null,"completed_at"?: string,"context": string,"id"?: string,"lesson_id": string,"user_id": string
+                    "attempt_id"?: string | null,"completed_at"?: string,"context": string,"id"?: string,"lesson_id": string,"room_id"?: string | null,"user_id": string
                   }
                   Update: {
-                    "attempt_id"?: string | null,"completed_at"?: string,"context"?: string,"id"?: string,"lesson_id"?: string,"user_id"?: string
+                    "attempt_id"?: string | null,"completed_at"?: string,"context"?: string,"id"?: string,"lesson_id"?: string,"room_id"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -174,6 +174,12 @@ isOneToOne: false
       columns: ["lesson_id"]
 isOneToOne: false
       referencedRelation: "lessons"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "completions_room_id_fkey"
+      columns: ["room_id"]
+isOneToOne: false
+      referencedRelation: "rooms"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "completions_user_id_fkey"
@@ -304,6 +310,40 @@ isOneToOne: false
       referencedRelation: "xp_events"
       referencedColumns: ["id"]
     }
+                  ]
+                },"course_tag_migration_log": {
+                  Row: {
+                    "course_id": string,"migrated_at": string,"new_tags": (string)[],"old_tags": (string)[]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "course_id": string,"migrated_at"?: string,"new_tags": (string)[],"old_tags": (string)[]
+                  }
+                  Update: {
+                    "course_id"?: string,"migrated_at"?: string,"new_tags"?: (string)[],"old_tags"?: (string)[]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "course_tag_migration_log_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: true
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"course_tags": {
+                  Row: {
+                    "label": string,"name": string,"position": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "label": string,"name": string,"position": number
+                  }
+                  Update: {
+                    "label"?: string,"name"?: string,"position"?: number
+                  }
+                  Relationships: [
+
                   ]
                 },"courses": {
                   Row: {
@@ -1001,6 +1041,9 @@ isOneToOne: false
 "complete_empty_lesson":
 { Args: { "p_lesson_id": string }; Returns: undefined
                            },
+"complete_empty_room_lesson":
+{ Args: { "p_lesson_id": string,"p_room_id": string }; Returns: undefined
+                           },
 "count_mission_progress":
 { Args: { "p_occurrence_id": string,"p_user_id": string }; Returns: number
                            },
@@ -1151,6 +1194,9 @@ isOneToOne: false
 "log_season_op":
 { Args: { "p_detail"?: Json,"p_event": string,"p_season_id"?: string }; Returns: undefined
                            },
+"migrate_course_tags":
+{ Args: { "p_category": string,"p_tags": (string)[],"p_title": string }; Returns: (string)[]
+                           },
 "mission_day_start":
 { Args: { "p_ts": string }; Returns: string
                            },
@@ -1268,6 +1314,29 @@ isOneToOne: false
               "days_idle": number,"display_name": string,"first_try_rate": number,"last_access": string,"needs_attention": boolean,"progress": number,"user_id": string,"xp": number
             }[]
                            },
+"save_course_editor":
+{ Args: { "p_course_id": string,"p_payload": Json }; Returns: {
+              "category": string | null,
+"cover_url": string | null,
+"created_at": string,
+"creator_id": string,
+"description": string | null,
+"duration_minutes": number,
+"id": string,
+"published_at": string | null,
+"slug": string,
+"status": Database["public"]['Enums']["course_status"],
+"tags": (string)[],
+"title": string,
+"updated_at": string,
+"visibility": Database["public"]['Enums']["course_visibility"]
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "courses"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "search_profiles":
 { Args: { "p_query": string }; Returns: {
               "avatar_url": string,"display_name": string,"id": string,"level": number,"username": string

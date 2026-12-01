@@ -150,7 +150,7 @@ begin
       update public.attempts set finished_at=now(),xp_earned=case when j=1 then v_score else 0 end,
         correct_count=2,total_count=2 where id=v_attempt;
       insert into public.completions(user_id,lesson_id,context,attempt_id)
-      values(v_user,v_lesson,'course',v_attempt) on conflict(user_id,lesson_id,context) do nothing;
+      values(v_user,v_lesson,'course',v_attempt) on conflict (user_id,lesson_id,context,room_id) do nothing;
       if j=1 then
         v_delta := null;
         insert into public.xp_events(user_id,origin,context,amount,attempt_id,course_id,idempotency_key)
