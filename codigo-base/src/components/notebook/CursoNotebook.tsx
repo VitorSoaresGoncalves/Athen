@@ -4,6 +4,7 @@ import { ConfirmDialog } from "../dialogbox/ConfirmDialog";
 import { supabase } from "../../lib/supabase";
 import type { Database } from "../../types/database";
 import { clampNotebookRect, type NotebookRect } from "./notebook-geometry";
+import { NotebookPicker } from "./NotebookPicker";
 import "./CursoNotebook.css";
 
 type Curso = Database["public"]["Tables"]["courses"]["Row"];
@@ -519,9 +520,8 @@ export function CursoNotebook({ course }: CourseNotebookProps) {
             onPointerDown={startDragging}
           >
             <span id="course-notebook-title" className="sr-only">Notebook do curso</span>
-            <select aria-label="Selecionar notebook" value={notebook.id} onChange={event => trocarNotebook(event.target.value)} disabled={saving}>
-              {notebooksNaLista.map(item => <option key={item.id} value={item.id}>{item.title || "Sem título"}</option>)}
-            </select>
+            <NotebookPicker notebooks={notebooksNaLista} selectedId={notebook.id} disabled={saving}
+              maxHeight={Math.max(40, Math.min(220, rect.height - 70))} onSelect={trocarNotebook} />
             <button ref={closeRef} type="button" onClick={closeNotebook} aria-label="Fechar notebook">×</button>
           </header>
 
