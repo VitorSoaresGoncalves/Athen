@@ -1026,6 +1026,9 @@ isOneToOne: false
 "assert_room_educator":
 { Args: { "p_room_id": string }; Returns: undefined
                            },
+"can_read_private_room_course":
+{ Args: { "p_course_id": string }; Returns: boolean
+                           },
 "catalog_course_feed":
 { Args: Record<PropertyKey, never>; Returns: {
               "course_id": string,"enrollments_7d": number,"enrollments_total": number,"is_enrolled": boolean,"rating_avg": number,"rating_count": number,"recommended_score": number,"top_rated_score": number

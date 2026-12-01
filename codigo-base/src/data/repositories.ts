@@ -234,6 +234,18 @@ export const cursoRepository = {
     return data || [];
   },
 
+  async listarMatriculados(idUsuario: string): Promise<Curso[]> {
+    const { data, error } = await supabase
+      .from('courses')
+      .select('*, enrollments!inner(user_id, status)')
+      .eq('enrollments.user_id', idUsuario)
+      .in('enrollments.status', ['active', 'completed'])
+      .order('created_at', { ascending: false });
+    if (error) throw new Error(`Erro ao listar cursos matriculados: ${error.message}`);
+    // A participação em sala não é matrícula individual. Privados ficam com o criador.
+    return (data || []).filter((curso) => curso.visibility === 'public' || curso.creator_id === idUsuario);
+  },
+
   // Métricas por curso publicado para os carrosséis do catálogo (nota ponderada,
   // matrículas dos últimos 7 dias e recomendação do usuário logado). Regras em
   // supabase/migrations/0047_catalog_course_feed.sql.

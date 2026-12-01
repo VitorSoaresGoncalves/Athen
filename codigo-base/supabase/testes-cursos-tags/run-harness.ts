@@ -129,9 +129,9 @@ async function main() {
     await client.connect();
     const paths = process.argv.includes('--migration')
       ? ['./migration-before.sql', '../migrations/0049_predefined_course_tags.sql', './migration-after.sql']
-      : ['./harness.sql'];
+      : ['./harness.sql', './private-owner.sql', './owner-migration-before.sql', '../migrations/0054_private_course_creator_enrollment.sql', './owner-migration-after.sql'];
     for (const path of paths) await client.query(readFileSync(new URL(path, import.meta.url), 'utf8'));
-    console.warn(`PASS cursos/tags: ${process.argv.includes('--migration') ? 'migração de dados legados com rollback' : 'edição atômica, autorização, preservação e catálogo'}`);
+    console.warn(`PASS cursos/tags: ${process.argv.includes('--migration') ? 'migração de dados legados com rollback' : 'edição atômica, autorização, catálogo, matrícula do criador e leitura privada pela sala; backfill com rollback'}`);
     if (!process.argv.includes('--migration')) await runEditorRaces(client, config);
   } finally { await client.end(); }
 }

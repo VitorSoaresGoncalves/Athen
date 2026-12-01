@@ -69,6 +69,8 @@ function CartaoCurso({ item, onAbrir }: { item: CursoComMeta; onAbrir: (item: Cu
         <div className="catalogo__card-dados">
           <p><strong>Conteúdo:</strong> {item.modulos} {item.modulos === 1 ? "módulo" : "módulos"} · {item.aulas} {item.aulas === 1 ? "aula" : "aulas"}</p>
           <p className="catalogo__card-selos">
+            {curso.visibility === "private" && <span className="catalogo__selo">Privado</span>}
+            {curso.status === "draft" && <span className="catalogo__selo">Rascunho</span>}
             {item.matriculado && <span className="catalogo__selo catalogo__selo--ativo">Matriculado</span>}
             {item.avaliacoes > 0
               ? <span className="catalogo__selo"><strong>{item.nota.toFixed(1)}</strong> ★ ({item.avaliacoes})</span>
@@ -276,10 +278,12 @@ export default function Catalogo() {
         const meuId = userData.user?.id ?? null;
         const perfilAtual = meuId ? await usuarioRepository.obterPorId(meuId) : null;
         if (!cancelado) setPermissaoEdicao(meuId ? { usuarioId: meuId, admin: perfilAtual?.role === "admin" } : null);
-        const [lista, metricas] = await Promise.all([
+        const [publicados, metricas, matriculados] = await Promise.all([
           cursoRepository.listarPublicados(),
           cursoRepository.listarMetricasCatalogo(),
+          meuId ? cursoRepository.listarMatriculados(meuId) : Promise.resolve([]),
         ]);
+        const lista = [...new Map([...publicados, ...matriculados].map((curso) => [curso.id, curso])).values()];
         const metricasPorCurso = new Map(metricas.map((m) => [m.course_id, m]));
 
         // Para cada curso, calcula os metadados reais exibidos no card.
@@ -327,20 +331,25 @@ export default function Catalogo() {
     return () => { cancelado = true; };
   }, [recarregarToken]);
 
+  const itensVisiveis = useMemo(
+    () => itens.filter(({ curso, matriculado }) => somenteMatriculados
+      ? matriculado
+      : curso.status === "published" && curso.visibility === "public"),
+    [itens, somenteMatriculados],
+  );
   const categorias = useMemo(
-    () => [...new Set(itens.map((item) => item.curso.category).filter((c): c is string => Boolean(c)))].sort(),
-    [itens],
+    () => [...new Set(itensVisiveis.map((item) => item.curso.category).filter((c): c is string => Boolean(c)))].sort(),
+    [itensVisiveis],
   );
 
   const termo = normalizar(busca.trim());
   const itensFiltrados = useMemo(
-    () => itens.filter(
-      ({ curso, matriculado }) =>
+    () => itensVisiveis.filter(
+      ({ curso }) =>
         (!termo || normalizar(curso.title).includes(termo) || normalizar(curso.category ?? "").includes(termo))
-        && (categoriasSelecionadas.length === 0 || (curso.category !== null && categoriasSelecionadas.includes(curso.category)))
-        && (!somenteMatriculados || matriculado),
+        && (categoriasSelecionadas.length === 0 || (curso.category !== null && categoriasSelecionadas.includes(curso.category))),
     ),
-    [itens, termo, categoriasSelecionadas, somenteMatriculados],
+    [itensVisiveis, termo, categoriasSelecionadas],
   );
 
   // Regras dos carrosséis calculadas no servidor (migração 0047); aqui só ordenamos
@@ -452,7 +461,7 @@ export default function Catalogo() {
             <p className="catalogo__estado">Carregando cursos...</p>
           ) : erro ? (
             <p className="catalogo__estado catalogo__estado--erro">{erro}</p>
-          ) : itens.length === 0 ? (
+          ) : !somenteMatriculados && itensVisiveis.length === 0 ? (
             <p className="catalogo__estado">Nenhum curso publicado ainda.</p>
           ) : itensFiltrados.length === 0 ? (
             <p className="catalogo__estado">
