@@ -293,243 +293,20 @@
 .catalogo__selo strong { @apply text-gold; }
 .catalogo__selo--ativo { border-color: color-mix(in srgb, var(--color-gold) 40%, transparent); @apply text-gold; }
 
-/* ==========================================================================
-   Pop-up do curso — porte fiel do upstream (VitorSoaresGoncalves/Athen).
-   Mesmo layout, paleta e proporções; só muda o prefixo (cursos__ → catalogo__).
-   ========================================================================== */
-
-/* Botão secundário do rodapé do modal (igual ao upstream). */
-.catalogo__botao-secundario {
-  @apply h-[44px] cursor-pointer bg-[rgba(255,255,255,0.035)] px-[19px] text-[11px] text-violet-pale;
-  font-weight: 600;
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  border-radius: 11px;
-}
-.catalogo__botao-secundario:hover { background-color: rgba(255, 255, 255, 0.08); }
-
-/* Botão terciário do rodapé do modal (igual ao upstream). */
-.catalogo__botao-terciario {
-  @apply h-[44px] cursor-pointer bg-[rgba(255,255,255,0.035)] px-[19px] text-[11px] text-violet-pale;
-  font-weight: 600;
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  border-radius: 11px;
-}
-.catalogo__botao-terciario:hover { background-color: rgba(255, 255, 255, 0.08); }
-
-/* Vem depois do primário para sobrescrever altura e fonte. */
-.catalogo__botao-entrar { @apply h-[44px] min-w-[158px] text-[11px]; }
-
-/* A moldura do pop-up (camada, fundo, painel, banner, botão de fechar, corpo
-   e rodapé) agora vem do componente compartilhado em
-   src/components/modal/Modal.css. Aqui ficam apenas as partes específicas do
-   pop-up de curso (identidade, trilha, avaliações...). */
-
-.catalogo__identidade {
-  @apply relative z-2 grid min-h-[114px] grid-cols-[78px_1fr_auto] items-center gap-[18px];
-}
-.catalogo__modal-icone {
-  @apply relative z-3 mt-[-30px] grid size-[78px] place-items-center self-start bg-gold text-[28px] text-[#28132f];
-  border: 5px solid #1b0f35;
-  border-radius: 20px;
-  box-shadow: 0 10px 26px rgba(5, 2, 15, 0.4);
-}
 .catalogo__rotulo {
   @apply mb-[5px] text-[8px] tracking-[1.4px] text-gold;
   font-weight: 700;
 }
-.catalogo__modal-titulo { @apply font-display mb-[5px] text-[25px] leading-[1.1]; }
-.catalogo__modal-slug { @apply text-[10px] text-violet-pale/50; }
-.catalogo__meta { @apply flex flex-col items-end gap-[10px]; }
-.catalogo__meta > div { @apply flex items-center gap-[7px] text-[10px] text-violet-pale/70; }
-.catalogo__meta strong { @apply text-[11px] text-[#f4eeff]; font-weight: 500; }
-/* Linha de tags: o rótulo alinha no topo e as etiquetas quebram juntas, mantendo
-   o mesmo ritmo das demais linhas (como no pop-up de salas). */
-.catalogo__meta-tags { @apply items-start; }
-.catalogo__meta-chips { @apply flex flex-wrap justify-end gap-[6px]; }
-.catalogo__tag {
-  @apply bg-[rgba(255,255,255,0.055)] px-[8px] py-[5px] text-[10px] text-violet-pale;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
-}
 
-.catalogo__sobre {
-  @apply mb-[16px] grid grid-cols-[190px_1fr] gap-[24px] px-[20px] py-[18px];
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  border-radius: 14px;
-  background: linear-gradient(110deg, rgba(74, 43, 108, 0.46), rgba(48, 27, 79, 0.38));
-}
-.catalogo__sobre-titulo { @apply font-display text-[16px] leading-[1.2]; }
-.catalogo__sobre-texto { @apply text-[11px] leading-[1.6] text-violet-pale/70; }
-
-.catalogo__colunas {
-  @apply grid grid-cols-[minmax(0,1.62fr)_minmax(280px,1fr)] items-start gap-[16px];
-}
-.catalogo__painel {
-  @apply bg-[rgba(46,27,76,0.46)];
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  border-radius: 14px;
-}
-
-/* Trilha de aprendizagem */
-.catalogo__modulos { @apply p-[18px]; }
-.catalogo__painel-cabecalho { @apply mb-[13px] flex items-center justify-between; }
-.catalogo__painel-titulo { @apply font-display text-[16px] leading-[1.2]; }
-.catalogo__painel-resumo { @apply text-[9px] text-violet-pale/50; }
-.catalogo__acordeao { @apply flex flex-col gap-[7px]; }
-.catalogo__modulo {
-  @apply overflow-hidden bg-[rgba(255,255,255,0.025)];
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 11px;
-}
-.catalogo__modulo--aberto {
-  @apply bg-gold/[0.025];
-  border-color: color-mix(in srgb, var(--color-gold) 18%, transparent);
-}
-.catalogo__modulo-botao {
-  @apply grid min-h-[54px] w-full cursor-pointer grid-cols-[34px_1fr_20px] items-center gap-[10px] bg-transparent px-[12px] py-[8px] text-left text-[#f4eeff];
-  border: 0;
-}
-.catalogo__modulo-numero {
-  @apply grid size-[31px] place-items-center bg-gold/10 text-[9px] text-gold;
-  font-weight: 700;
-  border-radius: 9px;
-}
-.catalogo__modulo-botao strong { @apply mb-[3px] block text-[11px]; font-weight: 600; }
-.catalogo__modulo-botao small { @apply block text-[9px] text-violet-pale/50; }
-.catalogo__modulo-botao svg {
-  @apply text-violet-pale/50;
-  transition: transform 0.2s ease, color 0.2s ease;
-}
-.catalogo__modulo--aberto .catalogo__modulo-botao svg {
-  @apply text-gold;
-  transform: rotate(180deg);
-}
-.catalogo__aulas {
-  @apply pt-0 pr-[12px] pb-[9px] pl-[56px];
-  animation: catalogo-revelar 0.25s ease both;
-}
-.catalogo__aula {
-  @apply grid min-h-[31px] grid-cols-[20px_1fr_auto] items-center gap-[7px] text-[9px] text-violet-pale/70;
-  border-top: 1px solid rgba(255, 255, 255, 0.055);
-}
-.catalogo__aula-play {
-  @apply grid size-[18px] place-items-center bg-gold/[0.09] text-gold;
-  border-radius: 6px;
-}
-.catalogo__aula small { @apply flex items-center gap-[4px] text-[8px] text-violet-pale/50; }
-
-/* Aula clicável: abre a aula (igual à trilha das salas). */
-button.catalogo__aula--botao {
-  @apply w-full cursor-pointer bg-transparent text-left text-violet-pale/70;
-  border-width: 1px 0 0;
-  border-style: solid;
-  border-color: rgba(255, 255, 255, 0.055);
-}
-button.catalogo__aula--botao:hover { @apply text-[#f4eeff]; background: rgba(255, 255, 255, 0.04); }
-.catalogo__aula--concluida .catalogo__aula-play { @apply bg-gold text-[#211029]; }
-.catalogo__vazio-modulos { @apply px-[4px] py-[10px] text-[11px] text-violet-pale/60; }
-
-/* Avaliações, progresso e desempenho */
-.catalogo__lateral { @apply p-[18px]; }
-.catalogo__nota-resumo { @apply flex items-center gap-[7px]; }
-.catalogo__nota-numero { @apply font-display text-[37px] leading-none; font-weight: 400; }
-.catalogo__nota-estrela { @apply text-[21px] text-gold; }
-.catalogo__nota-legenda { @apply mt-[5px] mb-[9px] text-[9px] text-violet-pale/50; }
-.catalogo__nota-barra {
-  @apply mb-[16px] h-[4px] bg-[rgba(255,255,255,0.08)];
-  border-radius: 5px;
-}
-.catalogo__nota-barra span {
-  @apply block h-full bg-gold;
-  border-radius: inherit;
-}
-
-.catalogo__taxa-acerto {
-  @apply mb-[16px] pt-[16px];
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-.catalogo__taxa-titulo { @apply mb-[10px] font-display text-[13px] leading-[1.25]; }
-.catalogo__taxa-resumo { @apply mb-[9px] flex items-baseline gap-[8px]; }
-.catalogo__taxa-resumo strong { @apply font-display text-[30px] leading-none text-gold; font-weight: 400; }
-.catalogo__taxa-resumo span { @apply text-[9px] text-violet-pale/60; }
-.catalogo__taxa-barra {
-  @apply mb-[7px] h-[5px] overflow-hidden bg-[rgba(255,255,255,0.08)];
-  border-radius: 5px;
-}
-.catalogo__taxa-barra span {
-  @apply block h-full bg-gold;
-  border-radius: inherit;
-}
-.catalogo__taxa-legenda { @apply text-[8px] text-violet-pale/50; }
-
-/* Avaliação do próprio usuário */
-.catalogo__estrelas { @apply mb-[10px] flex gap-[4px]; }
-.catalogo__estrela {
-  @apply cursor-pointer p-0 text-[26px] leading-none;
-  color: rgba(255, 255, 255, 0.22);
-  background: transparent;
-  border: 0;
-  transition: color 0.15s ease, transform 0.15s ease;
-}
-.catalogo__estrela:hover:not(:disabled) { transform: scale(1.15); }
-.catalogo__estrela:disabled { cursor: default; }
-.catalogo__estrela--ativa { @apply text-gold; }
-
-.catalogo__comentario {
-  @apply mb-[10px] w-full resize-none px-[12px] py-[10px] text-[11px] text-[#f4eeff];
-  background: rgba(255, 255, 255, 0.045);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 10px;
-  outline: 0;
-  font-family: inherit;
-}
-.catalogo__comentario:focus {
-  border-color: color-mix(in srgb, var(--color-gold) 52%, transparent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-gold) 8%, transparent);
-}
-.catalogo__comentario::placeholder { @apply text-violet-pale/45; }
-
-.catalogo__avaliacao-acoes { @apply mb-[8px] flex items-center gap-[12px]; }
-.catalogo__botao-avaliar { @apply h-[38px] px-[16px] text-[11px]; }
-.catalogo__link-remover {
-  @apply cursor-pointer text-[11px] text-violet-pale/70 underline;
-  background: transparent;
-  border: 0;
-}
-.catalogo__link-remover:hover:not(:disabled) { @apply text-violet-pale; }
-.catalogo__link-remover:disabled { opacity: 0.5; cursor: default; }
-
-.catalogo__erro-inline { @apply text-[11px]; color: #fecaca; }
-
-.catalogo__botao-primario:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-  transform: none;
-  box-shadow: none;
-}
-
-/* ---------- Animações (específicas do conteúdo do pop-up) ---------- */
 @keyframes catalogo-revelar {
   from { opacity: 0; transform: translateY(-6px); }
-  to   { opacity: 1; transform: translateY(0); }
+  to { opacity: 1; transform: translateY(0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .catalogo *, .catalogo *::before, .catalogo *::after {
     animation: none !important;
     transition: none !important;
   }
-}
-
-/* ---------- Responsivo do conteúdo do pop-up ---------- */
-@media (max-width: 760px) {
-  .catalogo__identidade { @apply grid-cols-[56px_1fr] gap-[10px]; }
-  .catalogo__modal-icone { @apply size-[56px] rounded-[15px] text-[21px]; }
-  .catalogo__meta { @apply col-span-2 items-start; }
-  .catalogo__sobre { @apply grid-cols-1 gap-[8px] px-[14px] py-[14px]; }
-  .catalogo__colunas { @apply grid-cols-1; }
-}
-@media (max-height: 800px) {
-  .catalogo__identidade { @apply min-h-[100px]; }
 }
 
 /* ---------- Carrosséis ---------- */
@@ -575,17 +352,8 @@ button.catalogo__aula--botao:hover { @apply text-[#f4eeff]; background: rgba(255
 .catalogo__cabecalho > *,
 .catalogo__card,
 .catalogo__card-corpo,
-.catalogo__trilha-item,
-.catalogo__painel { min-width: 0; }
+.catalogo__trilha-item { min-width: 0; }
 .catalogo__busca { min-width: 0; }
-.catalogo__identidade { grid-template-columns: 78px minmax(0, 1fr) minmax(0, 1fr); }
-.catalogo__sobre { grid-template-columns: 190px minmax(0, 1fr); }
-.catalogo__meta > div { flex-wrap: wrap; }
-.catalogo__modulo-botao { grid-template-columns: 34px minmax(0, 1fr) 20px; }
-.catalogo__aula { grid-template-columns: 20px minmax(0, 1fr) auto; }
-.catalogo__painel-cabecalho,
-.catalogo__avaliacao-acoes,
-.catalogo__taxa-resumo { flex-wrap: wrap; gap: 8px; }
 .catalogo__main :is(button, a):focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
 :is(.catalogo__botao-primario, .catalogo__botao-secundario, .catalogo__botao-terciario) {
   height: auto;
@@ -607,12 +375,6 @@ button.catalogo__aula--botao:hover { @apply text-[#f4eeff]; background: rgba(255
 .catalogo__filtros-topo { flex-wrap: wrap; gap: 8px; }
 .catalogo__interruptor { flex-shrink: 0; }
 @media (max-width: 760px) {
-  .catalogo__identidade { grid-template-columns: 56px minmax(0, 1fr); }
-  .catalogo__sobre { grid-template-columns: minmax(0, 1fr); }
-  .catalogo__meta-chips { justify-content: flex-start; }
-  .catalogo__aulas { padding-left: 12px; }
-  .catalogo__aula { grid-template-columns: 20px minmax(0, 1fr); padding-block: 8px; }
-  .catalogo__aula small { grid-column: 2; }
   /* Ações em faixa própria: sem cobrir cartões nem exceder as bordas. */
   .catalogo__carrossel { padding-bottom: 56px; }
   .catalogo__seta { display: grid; top: auto; bottom: 0; transform: none; }

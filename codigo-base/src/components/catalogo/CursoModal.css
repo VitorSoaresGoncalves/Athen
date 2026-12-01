@@ -1,0 +1,154 @@
+@reference "../../index.css";
+
+/* Moldura, banner, foco e rolagem vêm de Modal, como nos detalhes de salas. */
+.catalogo-modal {
+  @apply font-body text-ink;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.catalogo-modal :where(h2, h3, h4, p, ul) { margin: 0; }
+.catalogo-modal :where(h2, h3, h4) { font-weight: 400; }
+.catalogo-modal .modal__categoria { font-size: 11px; }
+.catalogo-modal .modal__rodape > p { font-size: 12px; }
+.catalogo-modal .catalogo__rotulo {
+  @apply mb-[6px] text-[10px] tracking-[1.2px] text-gold;
+  font-weight: 700;
+}
+
+/* Identidade: título e educador têm espaço próprio; a edição não interrompe a leitura. */
+.catalogo__identidade {
+  @apply relative grid items-center gap-[18px] pb-[18px];
+  grid-template-columns: 78px minmax(0, 1fr) auto;
+}
+.catalogo__modal-icone {
+  @apply relative mt-[-26px] grid size-[78px] place-items-center self-start bg-gold text-[32px];
+  border: 5px solid #1b0f35;
+  border-radius: 20px;
+  box-shadow: 0 10px 26px rgba(5, 2, 15, 0.4);
+}
+.catalogo__identidade-texto { padding-top: 20px; }
+.catalogo__modal-titulo { @apply mb-[8px] font-display text-[28px] leading-[1.25]; }
+.catalogo__modal-educador { @apply text-[13px] text-violet-pale/80; }
+.catalogo__modal-educador strong { @apply text-ink; font-weight: 500; }
+.catalogo__editar { margin-top: 20px; }
+.catalogo__detalhe-meta {
+  @apply mb-[24px] flex flex-wrap items-start gap-[14px] pb-[20px];
+  border-bottom: 1px solid var(--color-line);
+}
+.catalogo__matricula-status {
+  @apply rounded-[8px] bg-gold/10 px-[10px] py-[5px] text-[12px] text-gold;
+  font-weight: 600;
+}
+.catalogo__meta-tags { @apply flex min-w-0 flex-1 items-baseline gap-[8px]; }
+.catalogo__meta-rotulo { @apply text-[12px] text-violet-pale/80; }
+.catalogo__meta-chips { @apply flex flex-wrap gap-[6px] p-0; list-style: none; }
+.catalogo__tag {
+  @apply rounded-[8px] bg-white/5 px-[9px] py-[4px] text-[12px] text-violet-pale;
+  border: 1px solid var(--color-line);
+}
+
+/* Conteúdo e resultados: painéis independentes, com a mesma família das salas. */
+.catalogo__colunas { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 20px; align-items: start; }
+.catalogo__conteudo-principal,
+.catalogo__lateral { @apply flex min-w-0 flex-col gap-[20px]; }
+.catalogo__painel {
+  @apply min-w-0 rounded-[14px] p-[20px];
+  background: rgba(46, 27, 76, 0.46);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+}
+.catalogo__painel-titulo { @apply font-display text-[18px] leading-[1.35]; }
+.catalogo__sobre-texto { @apply mt-[12px] text-[14px] leading-[1.75] text-violet-pale/85; white-space: pre-wrap; }
+.catalogo__painel-cabecalho { @apply mb-[18px] flex flex-wrap items-start justify-between gap-[10px]; }
+.catalogo__painel-resumo { @apply text-[12px] text-violet-pale/80; }
+.catalogo__progresso { @apply mb-[18px]; }
+.catalogo__progresso-resumo { @apply mb-[10px] flex flex-wrap justify-between gap-[6px] text-[12px]; }
+.catalogo__progresso-resumo strong { @apply text-gold; font-weight: 600; }
+.catalogo__progresso-resumo span { @apply text-violet-pale/80; }
+.catalogo__acordeao { @apply flex flex-col gap-[10px]; }
+.catalogo__modulo {
+  @apply overflow-hidden rounded-[11px] bg-white/[0.025];
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.catalogo__modulo--aberto { @apply bg-gold/[0.025]; border-color: color-mix(in srgb, var(--color-gold) 25%, transparent); }
+.catalogo__modulo-botao {
+  @apply grid min-h-[64px] w-full cursor-pointer items-center gap-[10px] bg-transparent px-[12px] py-[12px] text-left text-ink;
+  grid-template-columns: 32px minmax(0, 1fr) 20px;
+  border: 0;
+}
+.catalogo__modulo-numero { @apply grid size-[32px] place-items-center rounded-[9px] bg-gold/10 text-[12px] text-gold; font-weight: 700; }
+.catalogo__modulo-botao strong { @apply block text-[14px]; font-weight: 600; }
+.catalogo__modulo-botao small { @apply mt-[4px] block text-[12px] leading-[1.5] text-violet-pale/80; }
+.catalogo__modulo-botao svg { @apply text-violet-pale; transition: transform 0.2s ease; }
+.catalogo__modulo--aberto .catalogo__modulo-botao svg { @apply text-gold; transform: rotate(180deg); }
+.catalogo__aulas { padding: 0 12px 10px; }
+.catalogo__aula {
+  @apply grid min-h-[48px] w-full cursor-pointer items-center gap-[8px] bg-transparent py-[10px] text-left text-[13px] text-violet-pale;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.catalogo__aula:hover { @apply bg-white/5 text-ink; }
+.catalogo__aula-play { @apply grid size-[24px] place-items-center rounded-[7px] bg-gold/10 text-gold; }
+.catalogo__aula small { @apply text-[11px] text-violet-pale/80; }
+.catalogo__aula--concluida .catalogo__aula-play { @apply bg-gold text-violet; }
+.catalogo__vazio-modulos { @apply py-[12px] text-[13px] text-violet-pale/80; }
+
+/* Avaliações e desempenho usam escalas e legendas legíveis. */
+.catalogo__nota-resumo { @apply mt-[16px] flex items-baseline gap-[8px]; }
+.catalogo__nota-numero { @apply font-display text-[38px] leading-none; font-weight: 400; }
+.catalogo__nota-estrela { @apply text-[24px] text-gold; }
+.catalogo__nota-escala { @apply text-[12px] text-violet-pale/80; }
+.catalogo__nota-legenda { @apply my-[12px] text-[13px] text-violet-pale/80; }
+.catalogo__nota-barra,
+.catalogo__taxa-barra { @apply h-[6px] overflow-hidden rounded-full bg-white/10; }
+.catalogo__nota-barra span,
+.catalogo__taxa-barra span { @apply block h-full rounded-full bg-gold; }
+.catalogo__avaliacao-pessoal { @apply mt-[20px] pt-[20px]; border-top: 1px solid var(--color-line); }
+.catalogo__taxa-titulo { @apply mb-[10px] text-[15px]; font-weight: 600; }
+.catalogo__taxa-resumo { @apply my-[16px] flex flex-wrap items-baseline gap-[8px]; }
+.catalogo__taxa-resumo strong { @apply font-display text-[32px] leading-none text-gold; font-weight: 400; }
+.catalogo__taxa-resumo span { @apply text-[12px] text-violet-pale/80; }
+.catalogo__taxa-legenda { @apply mt-[10px] text-[13px] leading-[1.6] text-violet-pale/80; }
+.catalogo__estrelas { @apply my-[10px] flex gap-[2px]; }
+.catalogo__estrela {
+  @apply grid size-[44px] cursor-pointer place-items-center rounded-[8px] bg-transparent p-0 text-[30px] leading-none;
+  color: rgba(255, 255, 255, 0.35);
+  border: 0;
+  flex-shrink: 0;
+  transition: color 0.15s ease;
+}
+.catalogo__estrela:hover:not(:disabled) { @apply bg-white/5; }
+.catalogo__estrela:disabled { cursor: default; }
+.catalogo__estrela--ativa { @apply text-gold; }
+.catalogo__comentario-rotulo { @apply mb-[8px] block text-[12px] text-violet-pale; }
+.catalogo__comentario {
+  @apply mb-[12px] w-full resize-y rounded-[10px] bg-white/5 px-[12px] py-[10px] text-[14px] leading-[1.5] text-ink;
+  min-height: 96px;
+  font-family: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+.catalogo__comentario:focus { border-color: var(--color-gold); }
+.catalogo__comentario::placeholder { @apply text-violet-pale/60; }
+.catalogo__avaliacao-acoes { @apply flex flex-wrap items-center gap-[12px]; }
+.catalogo__link-remover { @apply min-h-[44px] cursor-pointer bg-transparent px-[4px] text-[13px] text-violet-pale underline; border: 0; }
+.catalogo__link-remover:hover:not(:disabled) { @apply text-ink; }
+.catalogo__erro-inline { @apply mt-[20px] rounded-[10px] px-[14px] py-[12px] text-[13px]; color: #fecaca; background: rgba(127, 29, 29, 0.18); border: 1px solid rgba(252, 165, 165, 0.3); }
+.catalogo-modal :is(.catalogo__botao-primario, .catalogo__botao-secundario, .catalogo__botao-terciario) { min-height: 44px; height: auto; padding: 10px 16px; font-size: 13px; }
+.catalogo-modal button:disabled { cursor: not-allowed; opacity: 0.55; transform: none; box-shadow: none; }
+
+@media (max-width: 860px) {
+  .catalogo__colunas { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .catalogo__identidade { grid-template-columns: 56px minmax(0, 1fr); gap: 12px; }
+  .catalogo__modal-icone { width: 56px; height: 56px; border-radius: 15px; font-size: 25px; }
+  .catalogo__modal-titulo { font-size: 24px; }
+  .catalogo__editar { grid-column: 2; justify-self: start; margin-top: 0; }
+  .catalogo__detalhe-meta { flex-direction: column; gap: 12px; margin-bottom: 16px; }
+  .catalogo__painel { padding: 16px; }
+  .catalogo__aula { grid-template-columns: 24px minmax(0, 1fr); }
+  .catalogo__aula small { grid-column: 2; }
+  .catalogo-modal .modal__acoes { width: 100%; margin-left: 0; }
+  .catalogo-modal .modal__acoes > button { flex: 1 1 auto; }
+  .catalogo-modal .catalogo__botao-entrar { flex-basis: 100%; }
+}

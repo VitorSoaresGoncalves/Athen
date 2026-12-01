@@ -1,16 +1,15 @@
-import { render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Database } from '../../src/types/database'
-import { CursoModal } from '../../src/pages/Catalogo'
+import { CursoModal } from '../../src/components/catalogo/CursoModal'
 
 const mocks = vi.hoisted(() => ({
   getUser: vi.fn(),
-  listarPublicados: vi.fn(),
   listarPorCurso: vi.fn(),
   listarPorModulo: vi.fn(),
   obter: vi.fn(),
-  obterMediaPorCurso: vi.fn(),
+  obterAvaliacao: vi.fn(),
   salvar: vi.fn(),
   deletar: vi.fn(),
   listarPorContexto: vi.fn(),
@@ -19,7 +18,16 @@ const mocks = vi.hoisted(() => ({
   listarPorUsuario: vi.fn(),
   obterDisponibilidade: vi.fn(),
   obterOcorrenciaAtual: vi.fn(),
+  navigate: vi.fn(),
+  lesson: vi.fn(),
 }))
+
+vi.mock('react-router-dom', async () => ({
+  ...await vi.importActual('react-router-dom'),
+  useNavigate: () => mocks.navigate,
+}))
+
+vi.mock('../../src/components/lesson/LessonModal', () => ({ LessonModal: mocks.lesson }))
 
 vi.mock('../../src/lib/supabase', () => ({
   supabase: { auth: { getUser: mocks.getUser } },
@@ -28,13 +36,11 @@ vi.mock('../../src/lib/supabase', () => ({
 vi.mock('../../src/data/repositories', () => ({
   aulaRepository: { listarPorModulo: mocks.listarPorModulo },
   avaliacaoRepository: {
-    obter: mocks.obter,
-    obterMediaPorCurso: mocks.obterMediaPorCurso,
+    obter: mocks.obterAvaliacao,
     salvar: mocks.salvar,
     deletar: mocks.deletar,
   },
   concluiRepository: { listarPorContexto: mocks.listarPorContexto },
-  cursoRepository: { listarPublicados: mocks.listarPublicados },
   matriculaRepository: {
     obter: mocks.obter,
     matricular: mocks.matricular,
@@ -46,11 +52,6 @@ vi.mock('../../src/data/repositories', () => ({
     obterOcorrenciaAtual: mocks.obterOcorrenciaAtual,
   },
   tentativaRepository: { listarPorUsuario: mocks.listarPorUsuario },
-  usuarioRepository: { obterPorId: vi.fn() },
-}))
-
-vi.mock('../../src/components/layout/PageLayout', () => ({
-  PageLayout: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }))
 
 const curso: Database['public']['Tables']['courses']['Row'] = {
@@ -101,10 +102,14 @@ describe('CursoModal', () => {
     mocks.listarPorModulo.mockResolvedValue([aula])
     mocks.listarPorContexto.mockResolvedValue([])
     mocks.obter.mockResolvedValue(null)
-    mocks.obterMediaPorCurso.mockResolvedValue({ media: 4.5, total: 2 })
+    mocks.obterAvaliacao.mockResolvedValue(null)
     mocks.listarPorUsuario.mockResolvedValue([])
     mocks.obterDisponibilidade.mockResolvedValue({ can_review: true, reason: null, course_id: curso.id })
     mocks.obterOcorrenciaAtual.mockResolvedValue(null)
+    mocks.matricular.mockResolvedValue(undefined)
+    mocks.salvar.mockResolvedValue(undefined)
+    mocks.deletar.mockResolvedValue(undefined)
+    mocks.lesson.mockReturnValue(null)
   })
 
   it('mostra as ações do aluno matriculado imediatamente, sem esperar a consulta assíncrona de matrícula', async () => {
@@ -128,5 +133,91 @@ describe('CursoModal', () => {
     expect(screen.getByRole('button', { name: 'Fechar' })).toBeVisible()
     expect(screen.getByRole('button', { name: /Continuar curso/i })).toBeVisible()
     expect(screen.getByRole('button', { name: /Revisar curso/i })).toBeVisible()
+    await waitFor(() => expect(mocks.obter).toHaveBeenCalled())
+  })
+
+  function abrir(onAtualizar = vi.fn(), onEditar?: () => void) {
+    return render(
+      <MemoryRouter>
+        <CursoModal curso={curso} educador="Prof. Ada" nota={4.5} avaliacoes={2}
+          onFechar={vi.fn()} onAtualizar={onAtualizar} onEditar={onEditar} />
+      </MemoryRouter>,
+    )
+  }
+
+  it('organiza a identidade e o conteúdo em seções com o ícone do curso', async () => {
+    abrir()
+    const dialog = screen.getByRole('dialog', { name: curso.title })
+    expect(within(dialog).getByText('📚')).toHaveAttribute('aria-hidden', 'true')
+    expect(within(dialog).queryByText('L', { exact: true })).not.toBeInTheDocument()
+    expect(within(dialog).getByRole('list', { name: 'Tags do curso' })).toHaveTextContent('algoritmos')
+    expect(within(dialog).getByRole('region', { name: 'Sobre o curso' })).toHaveTextContent(curso.description ?? '')
+    const trilha = within(dialog).getByRole('region', { name: 'Trilha de aprendizagem' })
+    expect(await within(trilha).findByRole('button', { name: /Introdução/ })).toBeEnabled()
+    expect(within(dialog).getByRole('complementary', { name: 'Avaliações e desempenho' })).toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: 'Editar curso' })).not.toBeInTheDocument()
+  })
+
+  it('preserva matrícula e navegação para o curso selecionado', async () => {
+    const atualizar = vi.fn()
+    abrir(atualizar)
+    await screen.findByRole('button', { name: /Introdução/ })
+    fireEvent.click(screen.getByRole('button', { name: 'Matricular-se' }))
+    await waitFor(() => expect(mocks.matricular).toHaveBeenCalledWith(curso.id))
+    expect(atualizar).toHaveBeenCalledTimes(1)
+    expect(mocks.navigate).toHaveBeenCalledWith('/dashboard', { state: { courseId: curso.id } })
+  })
+
+  it('mantém edição, progresso e abertura de aula e revisão no contexto individual', async () => {
+    mocks.obter.mockResolvedValue({ status: 'active' })
+    mocks.listarPorContexto.mockResolvedValue([{ lesson_id: aula.id }])
+    const editar = vi.fn()
+    abrir(vi.fn(), editar)
+    expect(await screen.findByRole('progressbar', { name: 'Progresso no curso' })).toHaveAttribute('aria-valuenow', '100')
+    fireEvent.click(screen.getByRole('button', { name: 'Editar curso' }))
+    expect(editar).toHaveBeenCalledTimes(1)
+    const moduloButton = screen.getByRole('button', { name: /Fundamentos/ })
+    fireEvent.click(moduloButton)
+    expect(screen.queryByRole('button', { name: /Introdução/ })).not.toBeInTheDocument()
+    fireEvent.click(moduloButton)
+    fireEvent.click(screen.getByRole('button', { name: /Introdução/ }))
+    expect(mocks.lesson.mock.calls.at(-1)?.[0]).toMatchObject({ aula: { id: aula.id }, cursoId: curso.id, jaConcluida: true })
+    expect(mocks.lesson.mock.calls.at(-1)?.[0]).not.toHaveProperty('salaId')
+    act(() => mocks.lesson.mock.calls.at(-1)?.[0].onFechar())
+    fireEvent.click(screen.getByRole('button', { name: 'Revisar curso' }))
+    expect(mocks.lesson.mock.calls.at(-1)?.[0]).toMatchObject({ modo: 'revisao', cursoId: curso.id })
+  })
+
+  it('mantém envio, atualização e remoção de avaliação', async () => {
+    mocks.obter.mockResolvedValue({ status: 'active' })
+    const atualizar = vi.fn()
+    abrir(atualizar)
+    const estrelas = await screen.findByRole('radiogroup', { name: 'Sua nota para o curso' })
+    await waitFor(() => expect(within(estrelas).getByRole('radio', { name: '4 de 5' })).toBeEnabled())
+    fireEvent.click(within(estrelas).getByRole('radio', { name: '4 de 5' }))
+    fireEvent.change(screen.getByLabelText('Comentário (opcional)'), { target: { value: '  Conteúdo claro  ' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar avaliação' }))
+    await screen.findByText('Obrigado pela avaliação!')
+    expect(mocks.salvar).toHaveBeenLastCalledWith({ user_id: 'user-1', course_id: curso.id, rating: 4, comment: 'Conteúdo claro' })
+    fireEvent.click(within(estrelas).getByRole('radio', { name: '5 de 5' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Atualizar' }))
+    await screen.findByText('Avaliação atualizada.')
+    expect(mocks.salvar).toHaveBeenLastCalledWith(expect.objectContaining({ rating: 5 }))
+    fireEvent.click(screen.getByRole('button', { name: 'Remover' }))
+    await screen.findByText('Avaliação removida.')
+    expect(mocks.deletar).toHaveBeenCalledWith(curso.id, 'user-1')
+    expect(screen.getByLabelText('Comentário (opcional)')).toHaveValue('')
+    expect(atualizar).toHaveBeenCalledTimes(3)
+  })
+
+  it('mantém conteúdo e ações disponíveis quando uma operação falha', async () => {
+    mocks.matricular.mockRejectedValueOnce(new Error('Serviço indisponível'))
+    abrir()
+    await screen.findByRole('button', { name: /Introdução/ })
+    fireEvent.click(screen.getByRole('button', { name: 'Matricular-se' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Serviço indisponível')
+    expect(screen.getByRole('button', { name: 'Matricular-se' })).toBeEnabled()
+    expect(screen.getByRole('region', { name: 'Sobre o curso' })).toHaveTextContent('Curso de lógica')
+    expect(mocks.navigate).not.toHaveBeenCalled()
   })
 })
