@@ -1,5 +1,16 @@
 # Mapa dos testes e validações do Athen
 
+## Incremento de cursos, salas e tags — 01/12/2026
+
+O catálogo histórico abaixo é complementado pelos testes deste incremento. Resultados de execução e limites estão em [Testes](testes.md).
+
+| Camada | Cobertura acrescentada |
+| --- | --- |
+| Componentes | `CourseEditor.test.tsx`, `CourseTags.test.tsx`, `course-editor-read.test.ts` e regressões de `Modal.test.tsx`/`LessonModal.test.tsx`: IDs e rascunho, tags, bloqueio durante operação, foco/rolagem, árvore paginada com 1001 itens e aula vazia em sala. |
+| Navegador simulado | `course-editor.spec.ts`, `empty-room-lesson.spec.ts` e criação em `platform-pages.spec.ts`: edição por criador/admin, conteúdo publicado protegido, adição/exclusão, erro/retry, confirmação, tags, rolagem e persistência de conclusão após reload. |
+| SQL real | `test:empty-room` e `test:course-editor`, incluídos em `test:db`: ACL/RLS, migração, replay, isolamento por sala, XP/missões, transação e concorrência observada entre conexões. Os modos `--migration` ensaiam o upgrade com rollback antes da aplicação das respectivas migrações. |
+| Jornada local real | `local-course-editor-room.spec.ts`: cadastro/login reais, edição/publicação com IDs preservados, tags, aula vazia em sala e exclusão confirmada; conferência SQL e limpeza de fixtures próprias. |
+
 > **Referência atualizada na branch `issue/53-responsividade`, em 2026-11-24.** Catálogo conferido com os testes e configurações versionados nesta revisão. Resultados de execução estão na seção 6; configuração de CI não equivale a uma execução remota aprovada.
 
 Este documento detalha [o guia de execução](testes.md) e complementa o [plano da issue 42](testes-issue-42.md). As seções 2 e 3 descrevem o trabalho local dos desenvolvedores; a seção 4 separa o que roda automaticamente no GitHub Actions e o que está configurado na Vercel.
