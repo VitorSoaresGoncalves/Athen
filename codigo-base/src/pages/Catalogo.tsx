@@ -2,7 +2,8 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom";
 import { PageLayout } from "../components/layout/PageLayout";
 import { CursoModal } from "../components/catalogo/CursoModal";
-import { Icone, IconeCurso } from "../components/catalogo/Icone";
+import { Icone } from "../components/catalogo/Icone";
+import { IconeCurso } from "../components/course-icon/IconeCurso";
 import { CourseEditorModal, CourseManagerModal } from "./criar-curso/CourseEditorModal";
 import {
   aulaRepository,
@@ -61,7 +62,7 @@ function CartaoCurso({ item, onAbrir }: { item: CursoComMeta; onAbrir: (item: Cu
           <Icone nome="play" tamanho={13} /> {item.aulas}
         </span>
       </div>
-      <div className={`catalogo__card-icone catalogo__card-icone--${item.tom}`} aria-hidden="true"><IconeCurso /></div>
+      <div className={`catalogo__card-icone catalogo__card-icone--${item.tom}`} aria-hidden="true"><IconeCurso titulo={curso.title} /></div>
       <div className="catalogo__card-corpo">
         <h3 className="catalogo__card-titulo">{curso.title}</h3>
         <p className="catalogo__card-educador">Educador: <strong>{item.educador}</strong></p>

@@ -2,7 +2,8 @@ import { useEffect, useId, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Modal, ModalFechar } from "../modal/Modal";
 import { LessonModal } from "../lesson/LessonModal";
-import { Icone, IconeCurso } from "./Icone";
+import { Icone } from "./Icone";
+import { IconeCurso } from "../course-icon/IconeCurso";
 import {
   aulaRepository,
   avaliacaoRepository,
@@ -276,7 +277,7 @@ export function CursoModal({ curso, educador, nota, avaliacoes, statusMatriculaI
 
           <div className="modal__corpo">
             <header className="catalogo__identidade">
-              <div className="catalogo__modal-icone"><IconeCurso /></div>
+              <div className="catalogo__modal-icone"><IconeCurso titulo={curso.title} /></div>
               <div className="catalogo__identidade-texto">
                 <p className="catalogo__rotulo">CURSO DE APRENDIZAGEM</p>
                 <h2 className="catalogo__modal-titulo" id={tituloId}>{curso.title}</h2>

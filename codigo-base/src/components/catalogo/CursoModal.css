@@ -21,7 +21,7 @@
   grid-template-columns: 78px minmax(0, 1fr) auto;
 }
 .catalogo__modal-icone {
-  @apply relative mt-[-26px] grid size-[78px] place-items-center self-start bg-gold text-[32px];
+  @apply relative mt-[-26px] grid size-[78px] place-items-center self-start bg-gold font-display text-[32px] text-violet;
   border: 5px solid #1b0f35;
   border-radius: 20px;
   box-shadow: 0 10px 26px rgba(5, 2, 15, 0.4);

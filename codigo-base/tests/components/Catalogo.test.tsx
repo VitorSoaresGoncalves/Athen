@@ -148,8 +148,8 @@ describe('CursoModal', () => {
   it('organiza a identidade e o conteúdo em seções com o ícone do curso', async () => {
     abrir()
     const dialog = screen.getByRole('dialog', { name: curso.title })
-    expect(within(dialog).getByText('📚')).toHaveAttribute('aria-hidden', 'true')
-    expect(within(dialog).queryByText('L', { exact: true })).not.toBeInTheDocument()
+    expect(within(dialog).getByText('L', { exact: true })).toHaveAttribute('aria-hidden', 'true')
+    expect(within(dialog).queryByText('📚')).not.toBeInTheDocument()
     expect(within(dialog).getByRole('list', { name: 'Tags do curso' })).toHaveTextContent('algoritmos')
     expect(within(dialog).getByRole('region', { name: 'Sobre o curso' })).toHaveTextContent(curso.description ?? '')
     const trilha = within(dialog).getByRole('region', { name: 'Trilha de aprendizagem' })

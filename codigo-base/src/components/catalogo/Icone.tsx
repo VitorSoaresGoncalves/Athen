@@ -25,7 +25,3 @@ export function Icone({ nome, tamanho = 20 }: { nome: NomeIcone; tamanho?: numbe
     </svg>
   );
 }
-
-export function IconeCurso() {
-  return <span aria-hidden="true">📚</span>;
-}

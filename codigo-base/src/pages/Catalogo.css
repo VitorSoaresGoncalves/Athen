@@ -271,7 +271,7 @@
 
 /* Ícone do curso sobreposto na base do banner. */
 .catalogo__card-icone {
-  @apply absolute left-[16px] top-[66px] z-10 grid size-[52px] place-items-center rounded-[15px] border-4 border-surface text-[22px] text-ink;
+  @apply absolute left-[16px] top-[66px] z-10 grid size-[52px] place-items-center rounded-[15px] border-4 border-surface font-display text-[22px] text-ink;
 }
 .catalogo__card-icone--coral   { background: #e15f69; }
 .catalogo__card-icone--azul    { background: #3a89c5; }

@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { CourseReviewCard } from "../components/course-review/CourseReviewCard";
 import { LessonModal } from "../components/lesson/LessonModal";
 import { CursoNotebook } from "../components/notebook/CursoNotebook";
+import { IconeCurso } from "../components/course-icon/IconeCurso";
+import { Icone } from "../components/catalogo/Icone";
 import { PageLayout } from "../components/layout/PageLayout";
 import { SidebarRight } from "../components/sidebar/SidebarRight";
 import { Modal, ModalFechar } from "../components/modal/Modal";
@@ -21,7 +23,6 @@ type LessonTrailItem = { type: "lesson"; module: DashboardModule; aula: Aula };
 type TrailItem = { type: "module"; module: DashboardModule } | LessonTrailItem;
 interface DashboardProps { courseId?: string }
 
-const DEFAULT_COURSE_ICON = "📚";
 const DEFAULT_MODULE_ICON = "📘";
 const DEFAULT_SALA_ICON = "👨‍🏫";
 
@@ -685,7 +686,7 @@ export default function Dashboard({ courseId }: DashboardProps) {
             onClick={() => setPickerTab("courses")}
             aria-pressed={pickerTab === "courses"}
           >
-            <span aria-hidden="true" className="text-lg">📚</span>
+            <Icone nome="grid" tamanho={20} />
             <span>Cursos</span>
           </button>
           <button
@@ -720,7 +721,7 @@ export default function Dashboard({ courseId }: DashboardProps) {
                   aria-pressed={isSelected}
                 >
                   <span className="flex items-start justify-between gap-2">
-                    <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#120c22]/70 text-2xl shadow-[0_2px_8px_rgba(0,0,0,0.35)] ring-1 ring-white/15">{DEFAULT_COURSE_ICON}</span>
+                    <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#120c22]/70 font-display text-2xl text-[#f4eeff] shadow-[0_2px_8px_rgba(0,0,0,0.35)] ring-1 ring-white/15"><IconeCurso titulo={availableCourse.title} /></span>
                     {isSelected
                       ? <span className="rounded-full bg-[#A486D5] px-2 py-0.5 text-[10px] font-bold text-[#171027]">Atual</span>
                       : availableCourse.status !== "published" && <span className="rounded-full bg-[#120c22]/70 px-2 py-0.5 text-[10px] text-[#e2d8f2] ring-1 ring-white/10">Rascunho</span>}
