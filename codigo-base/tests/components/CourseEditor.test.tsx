@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { FormularioCurso, type DadosFormularioCurso } from '../../src/pages/criar-curso/CriarCurso'
 import { CourseManagerModal } from '../../src/pages/criar-curso/CourseEditorModal'
+import { cursoRepository } from '../../src/data/repositories'
 
 vi.mock('../../src/components/course-tags/CourseTags', () => ({ CourseTags: () => <div>Tags predefinidas</div> }))
 vi.mock('../../src/lib/supabase', () => ({ supabase: { auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: 'autor' } } }) } } }))
@@ -76,4 +77,13 @@ it('devolve foco ao botão do gerenciador depois de fechar o editor sem alteraç
   fireEvent.click(screen.getByRole('button', { name: 'Fechar editor' }))
   expect(screen.queryByRole('dialog', { name: 'Editar curso' })).not.toBeInTheDocument()
   expect(editar).toHaveFocus()
+})
+
+it('permite recuperar a lista após falha de carregamento do gerenciador', async () => {
+  vi.mocked(cursoRepository.listarPorCriador).mockRejectedValueOnce(new Error('Falha de conexão'))
+  render(<CourseManagerModal onFechar={vi.fn()} onAtualizar={vi.fn()} />)
+  expect(await screen.findByRole('alert')).toHaveTextContent('Falha de conexão')
+  fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }))
+  expect(await screen.findByRole('list', { name: 'Cursos para gerenciar' })).toHaveTextContent('Curso próprio')
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 })

@@ -1,15 +1,19 @@
-import { useEffect, useState } from "react";
-import { Modal } from "../../components/modal/Modal";
+import { useEffect, useId, useState } from "react";
+import { Modal, ModalFechar } from "../../components/modal/Modal";
+import { Icone } from "../../components/catalogo/Icone";
 import { ConfirmDialog } from "../../components/dialogbox/ConfirmDialog";
 import { aulaRepository, cursoRepository, moduloRepository, questaoRepository, usuarioRepository } from "../../data/repositories";
 import { supabase } from "../../lib/supabase";
 import type { Database } from "../../types/database";
 import { FormularioCurso, type DadosFormularioCurso } from "./CriarCurso";
+import "./CourseEditorModal.css";
 
 type Curso = Database["public"]["Tables"]["courses"]["Row"];
 
 export function CourseManagerModal({ onFechar, onAtualizar }: { onFechar: () => void; onAtualizar: () => void }) {
+  const tituloId = useId();
   const [cursos, setCursos] = useState<Curso[]>([]);
+  const [admin, setAdmin] = useState(false);
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(true);
   const [recarregar, setRecarregar] = useState(0);
@@ -24,7 +28,10 @@ export function CourseManagerModal({ onFechar, onAtualizar }: { onFechar: () => 
         if (!data.user) throw new Error("Sessão expirada. Entre novamente.");
         const perfil = await usuarioRepository.obterPorId(data.user.id);
         const lista = perfil?.role === "admin" ? await cursoRepository.listar() : await cursoRepository.listarPorCriador(data.user.id);
-        if (!cancelado) setCursos(lista);
+        if (!cancelado) {
+          setCursos(lista);
+          setAdmin(perfil?.role === "admin");
+        }
       } catch (error) {
         if (!cancelado) setErro(error instanceof Error ? error.message : "Não foi possível carregar seus cursos.");
       } finally { if (!cancelado) setCarregando(false); }
@@ -32,16 +39,58 @@ export function CourseManagerModal({ onFechar, onAtualizar }: { onFechar: () => 
     void carregar();
     return () => { cancelado = true; };
   }, [recarregar]);
+  function fechar() {
+    if (!editar) onFechar();
+  }
+
   return <>
-    <Modal onFechar={() => { if (!editar) onFechar(); }} fecharNoFundo={!editar} ariaLabel="Gerenciar cursos">
-      <div className="modal__rolagem modal__corpo">
-        <h2>Gerenciar cursos</h2>
-        <p>Seus cursos publicados, privados e rascunhos.</p>
-        <button type="button" className="catalogo__botao-ferramenta" onClick={onFechar}>Fechar gerenciamento</button>
-        {carregando ? <p role="status">Carregando seus cursos...</p> : erro ? <div role="alert">{erro}<button type="button" onClick={() => setRecarregar((atual) => atual + 1)}>Tentar novamente</button></div> : cursos.length === 0 ? <p>Você ainda não criou cursos.</p> : <ul className="course-manager-list">
-          {cursos.map((curso) => <li key={curso.id}><div><strong>{curso.title}</strong><p>{curso.status === "draft" ? "Rascunho" : curso.status === "published" ? "Publicado" : "Arquivado"} · {curso.visibility === "private" ? "Privado" : "Público"}</p></div><button type="button" className="catalogo__botao-ferramenta" aria-label={`Editar curso ${curso.title}`} onClick={() => setEditar(curso)}>Editar curso</button></li>)}
-        </ul>}
+    <Modal onFechar={fechar} fecharNoFundo={!editar} rotuladoPor={tituloId} className="course-manager-modal">
+      <header className="course-manager-modal__cabecalho">
+        <div>
+          <p className="course-manager-modal__caminho">CATÁLOGO / <span>{admin ? "TODOS OS CURSOS" : "SEUS CURSOS"}</span></p>
+          <h2 id={tituloId} className="course-manager-modal__titulo">Gerenciar cursos</h2>
+          <p className="course-manager-modal__subtitulo">{admin ? "Edite os cursos da plataforma, incluindo privados e rascunhos." : "Edite seus cursos publicados, privados e rascunhos."}</p>
+        </div>
+        <ModalFechar onFechar={fechar} rotulo="Fechar gerenciamento" variante="cabecalho"><Icone nome="close" tamanho={18} /></ModalFechar>
+      </header>
+      <div className="modal__rolagem course-manager-modal__corpo" aria-busy={carregando}>
+        {carregando ? (
+          <p role="status" className="course-manager-modal__estado">Carregando seus cursos...</p>
+        ) : erro ? (
+          <div role="alert" className="course-manager-modal__estado course-manager-modal__estado--erro">
+            <h3>Não foi possível carregar os cursos</h3>
+            <p>{erro}</p>
+            <button type="button" className="catalogo__botao-ferramenta" onClick={() => setRecarregar((atual) => atual + 1)}>Tentar novamente</button>
+          </div>
+        ) : cursos.length === 0 ? (
+          <div className="course-manager-modal__estado">
+            <h3>{admin ? "Nenhum curso disponível" : "Você ainda não criou cursos"}</h3>
+            <p>Os cursos criados aparecem aqui para edição, mesmo antes da publicação.</p>
+          </div>
+        ) : (
+          <ul className="course-manager-modal__lista" aria-label="Cursos para gerenciar">
+            {cursos.map((curso) => (
+              <li key={curso.id} className="course-manager-modal__curso">
+                <div className="course-manager-modal__identidade">
+                  <h3>{curso.title}</h3>
+                  <div className="course-manager-modal__selos">
+                    <span className={`course-manager-modal__selo course-manager-modal__selo--${curso.status}`}>{curso.status === "draft" ? "Rascunho" : curso.status === "published" ? "Publicado" : "Arquivado"}</span>
+                    <span className="course-manager-modal__selo">{curso.visibility === "private" ? "Privado" : "Público"}</span>
+                  </div>
+                  {curso.description && <p className="course-manager-modal__descricao">{curso.description}</p>}
+                </div>
+                <button type="button" className="catalogo__botao-ferramenta course-manager-modal__editar" aria-label={`Editar curso ${curso.title}`} onClick={() => setEditar(curso)}>
+                  Editar curso <Icone nome="arrow" tamanho={16} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
+      <footer className="modal__rodape course-manager-modal__rodape">
+        <p>{!carregando && !erro ? `${cursos.length} ${cursos.length === 1 ? "curso disponível" : "cursos disponíveis"} para edição` : "Gerenciamento de cursos"}</p>
+        <button type="button" className="catalogo__botao-ferramenta" onClick={fechar}>Fechar</button>
+      </footer>
     </Modal>
     {editar && <CourseEditorModal curso={editar} onFechar={() => setEditar(null)} onSalvo={() => { setRecarregar((atual) => atual + 1); onAtualizar(); }} />}
   </>;
