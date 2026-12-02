@@ -633,7 +633,7 @@ export const matriculaRepository = {
       .eq('course_id', idCurso)
       .eq('user_id', idUsuario)
       .single();
-    if (error) return null;
+    if (error && error.code !== 'PGRST116') throw new Error(`Erro ao consultar matrícula: ${error.message}`);
     return data;
   },
 

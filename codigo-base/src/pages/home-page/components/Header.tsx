@@ -1,21 +1,15 @@
 import { useState } from "react";
-import { NAV_LINKS, ROUTES, logoColor, type Learner } from "../data";
-import { useGuardedNavigate } from "../navigation";
+import { NAV_LINKS, ROUTES, logoColor } from "../data";
 import { useNavigate } from "react-router-dom";
 
 interface HeaderProps {
-  me: Learner | null;
   loggedIn: boolean;
   sessionReady: boolean;
-  onSignOut: () => void;
 }
 
-export default function Header({ me, loggedIn, sessionReady, onSignOut }: HeaderProps) {
+export default function Header({ loggedIn, sessionReady }: HeaderProps) {
   const navigate = useNavigate();
-  const goTo = useGuardedNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
-
-  const greeting = me?.name ?? "Minha conta";
 
   return (
     <>
@@ -37,15 +31,11 @@ export default function Header({ me, loggedIn, sessionReady, onSignOut }: Header
           </span>
         </a>
 
-        <nav className="home-header__nav hidden md:flex items-center gap-8" aria-label="Navegação principal">
+        <nav className="home-header__nav hidden md:flex items-center gap-4 lg:gap-8" aria-label="Navegação principal">
           {NAV_LINKS.map((l) => (
             <a
               key={l.label}
               href={l.to}
-              onClick={(e) => {
-                e.preventDefault();
-                void goTo(l.to);
-              }}
               className="text-sm transition-colors hover:opacity-80"
               style={{ fontFamily: "var(--font-ui)", color: "#C9B8E8" }}
             >
@@ -56,18 +46,13 @@ export default function Header({ me, loggedIn, sessionReady, onSignOut }: Header
 
         <div className="home-header__account hidden md:flex items-center gap-3">
           {!sessionReady ? null : loggedIn ? (
-            <>
-              <span className="min-w-0 truncate text-sm" style={{ fontFamily: "var(--font-ui)", color: "#C9B8E8" }}>
-                {me ? `${greeting} · Nível ${me.level}` : greeting}
-              </span>
-              <button
-                onClick={onSignOut}
-                className="shrink-0 text-sm px-4 py-2 rounded-full transition-opacity hover:opacity-80"
-                style={{ fontFamily: "var(--font-ui)", color: "#A486D5", border: "1px solid #A486D5" }}
-              >
-                Sair
-              </button>
-            </>
+            <button
+              onClick={() => navigate("/dashboard")}
+              className="shrink-0 whitespace-nowrap text-sm px-5 py-2 rounded-full font-semibold transition-transform hover:scale-105"
+              style={{ fontFamily: "var(--font-ui)", background: "#FFCC00", color: "#54318C" }}
+            >
+              Acessar Plataforma
+            </button>
           ) : (
             <>
               <button
@@ -88,13 +73,14 @@ export default function Header({ me, loggedIn, sessionReady, onSignOut }: Header
           )}
         </div>
 
-        <button className="md:hidden p-2" onClick={() => setMenuOpen((v) => !v)} aria-label="Menu">
+        <button className="md:hidden p-2" onClick={() => setMenuOpen((v) => !v)} aria-label="Menu" aria-expanded={menuOpen} aria-controls="home-mobile-menu">
           <span style={{ color: "#FFCC00", fontSize: 24 }}>{menuOpen ? "✕" : "☰"}</span>
         </button>
       </header>
 
       {menuOpen && (
         <div
+          id="home-mobile-menu"
           className="md:hidden flex flex-col gap-4 px-6 py-6"
           style={{ background: "#1A0F35", borderBottom: "1px solid rgba(164,134,213,0.2)" }}
         >
@@ -103,11 +89,7 @@ export default function Header({ me, loggedIn, sessionReady, onSignOut }: Header
               key={l.label}
               href={l.to}
               className="text-center"
-              onClick={(e) => {
-                e.preventDefault();
-                setMenuOpen(false);
-                void goTo(l.to);
-              }}
+              onClick={() => setMenuOpen(false)}
               style={{ fontFamily: "var(--font-ui)", color: "#C9B8E8" }}
             >
               {l.label}
@@ -115,11 +97,11 @@ export default function Header({ me, loggedIn, sessionReady, onSignOut }: Header
           ))}
           {sessionReady && loggedIn ? (
             <button
-              onClick={onSignOut}
+              onClick={() => navigate("/dashboard")}
               className="text-sm px-5 py-2 rounded-full font-semibold mt-2"
               style={{ fontFamily: "var(--font-ui)", background: "#FFCC00", color: "#54318C" }}
             >
-              Sair
+              Acessar Plataforma
             </button>
           ) : (
             sessionReady && (

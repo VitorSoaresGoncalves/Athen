@@ -170,7 +170,7 @@ describe('CursoModal', () => {
 
   it('mantém edição, progresso e abertura de aula e revisão no contexto individual', async () => {
     mocks.obter.mockResolvedValue({ status: 'active' })
-    mocks.listarPorContexto.mockResolvedValue([{ lesson_id: aula.id }])
+    mocks.listarPorContexto.mockResolvedValue([{ lesson_id: aula.id, user_id: 'user-1', context: 'course' }])
     const editar = vi.fn()
     abrir(vi.fn(), editar)
     expect(await screen.findByRole('progressbar', { name: 'Progresso no curso' })).toHaveAttribute('aria-valuenow', '100')

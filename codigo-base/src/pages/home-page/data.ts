@@ -74,11 +74,11 @@ export interface HowItWorksStep {
 // Estático
 // ---------------------------------------------------------------------------
 
-// Ajuste os destinos conforme as rotas reais do app. Todos exigem login (ver navigation.ts).
+// Âncoras públicas, também acessíveis a partir das páginas complementares.
 export const NAV_LINKS = [
-  { label: "Dashboard", to: "/dashboard" },
-  { label: "Catálogo", to: ROUTES.explore },
-  { label: "Ligas", to: "/ligas" },
+  { label: "Cursos", to: "/#cursos" },
+  { label: "Como funciona", to: "/#como-funciona" },
+  { label: "Gamificação", to: "/#gamificacao" },
 ];
 
 export const HOW_IT_WORKS: HowItWorksStep[] = [

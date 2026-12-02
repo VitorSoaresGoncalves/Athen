@@ -4,6 +4,7 @@ import { Modal, ModalFechar } from "../modal/Modal";
 import { LessonModal } from "../lesson/LessonModal";
 import { Icone } from "./Icone";
 import { IconeCurso } from "../course-icon/IconeCurso";
+import { ConfirmDialog } from "../dialogbox/ConfirmDialog";
 import {
   aulaRepository,
   avaliacaoRepository,
@@ -87,6 +88,8 @@ export function CursoModal({ curso, educador, nota, avaliacoes, statusMatriculaI
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const [entrando, setEntrando] = useState(false);
+  const [confirmandoMatricula, setConfirmandoMatricula] = useState(false);
+  const [conteudoPronto, setConteudoPronto] = useState(false);
   // Aula aberta por cima do pop-up do curso (roda como atividade do curso).
   const [aulaAberta, setAulaAberta] = useState<{ aula: AulaView; modulo: ModuloComAulas; indice: number } | null>(null);
   // Recarrega a trilha/desempenho sem piscar o "Carregando" (ex.: após concluir uma aula).
@@ -115,6 +118,13 @@ export function CursoModal({ curso, educador, nota, avaliacoes, statusMatriculaI
   const totalAulas = modulos.reduce((soma, modulo) => soma + modulo.aulas.length, 0);
   const aulasConcluidas = modulos.reduce((soma, modulo) => soma + modulo.aulas.filter((aula) => aula.concluida).length, 0);
   const progresso = totalAulas > 0 ? Math.round((aulasConcluidas / totalAulas) * 100) : 0;
+  const aulasOrdenadas = modulos.flatMap((modulo) => modulo.aulas);
+  const primeiraAulaId = aulasOrdenadas[0]?.id;
+  // Mesma sequência do Dashboard, incluindo transições entre módulos:
+  // a primeira, as concluídas e a próxima após uma conclusão ficam liberadas.
+  const aulasLiberadas = new Set(aulasOrdenadas
+    .filter((aula, indice) => matriculado && (aula.concluida || indice === 0 || aulasOrdenadas[indice - 1].concluida))
+    .map((aula) => aula.id));
 
   // Carrega módulos/aulas (com conclusões), matrícula, avaliação própria e desempenho.
   useEffect(() => {
@@ -124,10 +134,12 @@ export function CursoModal({ curso, educador, nota, avaliacoes, statusMatriculaI
       // Só mostra o "Carregando" na primeira vez; recargas (após concluir uma
       // aula) atualizam a trilha em silêncio.
       if (recarregarToken === 0) setCarregando(true);
+      setConteudoPronto(false);
       setErro("");
       try {
         const { data: userData } = await supabase.auth.getUser();
         const idUsuario = userData.user?.id ?? null;
+        if (!idUsuario) throw new Error("Você precisa estar conectado para acessar o curso.");
 
         const [listaModulos, matricula, conclusoes, minha, tentativas] = await Promise.all([
           moduloRepository.listarPorCurso(curso.id),
@@ -137,7 +149,7 @@ export function CursoModal({ curso, educador, nota, avaliacoes, statusMatriculaI
           idUsuario ? tentativaRepository.listarPorUsuario(idUsuario) : Promise.resolve([]),
         ]);
 
-        const idsConcluidas = new Set(conclusoes.map((c) => c.lesson_id));
+        const idsConcluidas = new Set(conclusoes.filter((c) => c.user_id === idUsuario).map((c) => c.lesson_id));
         const comAulas = await Promise.all(
           listaModulos.map(async (modulo) => ({
             ...modulo,
@@ -158,6 +170,7 @@ export function CursoModal({ curso, educador, nota, avaliacoes, statusMatriculaI
         setNotaEscolhida(minha?.rating ?? 0);
         setComentario(minha?.comment ?? "");
         setDesempenho(respostas > 0 ? { pac: Math.round((acertos / respostas) * 100), respostas } : null);
+        setConteudoPronto(true);
       } catch (error) {
         if (!cancelado) setErro(mensagemDoErro(error));
       } finally {
@@ -203,12 +216,14 @@ export function CursoModal({ curso, educador, nota, avaliacoes, statusMatriculaI
 
   // Matricula (se preciso) e abre a trilha no Dashboard.
   async function entrar() {
+    if (entrando || !conteudoPronto || !usuarioId) return;
     setEntrando(true);
     setErro("");
     try {
-      if (statusMatricula === null) {
+      const matriculaAtual = await matriculaRepository.obter(curso.id, usuarioId);
+      if (matriculaAtual === null) {
         await matriculaRepository.matricular(curso.id);
-      } else if (statusMatricula === "dropped" && usuarioId) {
+      } else if (matriculaAtual.status === "dropped") {
         await matriculaRepository.atualizarStatus(curso.id, usuarioId, "active");
       }
       onAtualizar();
@@ -217,6 +232,16 @@ export function CursoModal({ curso, educador, nota, avaliacoes, statusMatriculaI
       setErro(`Não foi possível entrar no curso: ${mensagemDoErro(error)}`);
       setEntrando(false);
     }
+  }
+
+  function abrirAula(aula: AulaView, modulo: ModuloComAulas, indice: number) {
+    if (entrando || !conteudoPronto) return;
+    if (!matriculado) {
+      if (aula.id === primeiraAulaId) setConfirmandoMatricula(true);
+      return;
+    }
+    if (!aulasLiberadas.has(aula.id)) return;
+    setAulaAberta({ aula, modulo, indice });
   }
 
   async function salvarAvaliacao() {
@@ -339,18 +364,22 @@ export function CursoModal({ curso, educador, nota, avaliacoes, statusMatriculaI
                           {moduloAberto === indice && (
                             <div className="catalogo__aulas">
                               {modulo.aulas.length === 0 && <p className="catalogo__vazio-modulos">Nenhuma aula neste módulo.</p>}
-                              {modulo.aulas.map((aula) => (
-                                <button
-                                  type="button"
-                                  className={`catalogo__aula catalogo__aula--botao${aula.concluida ? " catalogo__aula--concluida" : ""}`}
-                                  key={aula.id}
-                                  onClick={() => setAulaAberta({ aula, modulo, indice })}
-                                >
-                                  <span className="catalogo__aula-play"><Icone nome={aula.concluida ? "check" : "play"} tamanho={13} /></span>
-                                  <span>{aula.title}</span>
-                                  <small>{aula.concluida ? "Concluída" : "Fazer aula"}</small>
-                                </button>
-                              ))}
+                              {modulo.aulas.map((aula) => {
+                                const bloqueada = !aulasLiberadas.has(aula.id) && (matriculado || aula.id !== primeiraAulaId);
+                                return (
+                                  <button
+                                    type="button"
+                                    className={`catalogo__aula catalogo__aula--botao${aula.concluida ? " catalogo__aula--concluida" : ""}`}
+                                    key={aula.id}
+                                    disabled={entrando || !conteudoPronto || bloqueada}
+                                    onClick={() => abrirAula(aula, modulo, indice)}
+                                  >
+                                    <span className="catalogo__aula-play"><Icone nome={bloqueada ? "lock" : aula.concluida ? "check" : "play"} tamanho={13} /></span>
+                                    <span>{aula.title}</span>
+                                    <small>{bloqueada ? "Bloqueada" : aula.concluida ? "Concluída" : "Fazer aula"}</small>
+                                  </button>
+                                );
+                              })}
                             </div>
                           )}
                         </div>
@@ -445,12 +474,22 @@ export function CursoModal({ curso, educador, nota, avaliacoes, statusMatriculaI
                 Revisar curso{bonusRevisao ? " · +10 XP" : ""}
               </button>
             )}
-            <button className="catalogo__botao-primario catalogo__botao-entrar" type="button" onClick={() => void entrar()} disabled={entrando}>
+            <button className="catalogo__botao-primario catalogo__botao-entrar" type="button" onClick={() => void entrar()} disabled={entrando || !conteudoPronto}>
               {entrando ? "Abrindo..." : matriculado ? "Continuar curso" : "Matricular-se"} <Icone nome="arrow" tamanho={18} />
             </button>
           </div>
         </footer>
       </Modal>
+
+      <ConfirmDialog
+        open={confirmandoMatricula}
+        title="Matricular-se no curso?"
+        message={<>Deseja se matricular em <strong>{curso.title}</strong>? Você será levado para a trilha deste curso no Dashboard.</>}
+        confirmLabel="Sim, matricular-me"
+        cancelLabel="Não"
+        onConfirm={() => { setConfirmandoMatricula(false); void entrar(); }}
+        onCancel={() => setConfirmandoMatricula(false)}
+      />
 
     {/* Aula aberta por cima: roda como atividade do curso (sem salaId, então o
         XP vai para o XP global). Ao concluir, a trilha recarrega em silêncio. */}

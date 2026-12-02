@@ -25,7 +25,7 @@ export default function CtaSection({ students, loggedIn }: CtaSectionProps) {
         src={logoGhost}
         alt=""
         aria-hidden="true"
-        className="absolute pointer-events-none select-none"
+        className="absolute max-w-none object-contain pointer-events-none select-none"
         style={{ width: 500, height: 500, bottom: -60, left: -80, opacity: 0.12 }}
       />
       <img
