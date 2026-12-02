@@ -1,5 +1,33 @@
 # Testes e validações
 
+## Matrícula e desbloqueio no popup do Catálogo — 02/12/2026
+
+As duas regressões iniciais de [catalog-lesson-access.spec.ts](../codigo-base/tests/e2e/catalog-lesson-access.spec.ts) falharam antes da correção: a primeira aula abria diretamente sem confirmação e uma aula posterior permanecia habilitada sem matrícula. O manipulador do popup ignorava matrícula e sequência de conclusões, embora o Dashboard já calculasse o bloqueio sequencial.
+
+Os **12 cenários novos** cobrem Não/Escape sem escrita, contenção e retorno de foco, confirmação com matrícula nova/abandonada e seleção do curso correto mesmo com outro curso matriculado, módulo inicial vazio, matrículas ativa/concluída, bloqueio entre módulos, conclusões de sala/outra pessoa, falha/retry, atualização após concluir aula, pedido pendente sem duplicação e matrícula criada em outra aba. A consulta de matrícula agora distingue ausência de falha; erro de leitura não autoriza aula ou inscrição. A fixture de conclusão do teste de componente passou a informar o usuário/contexto real que a consulta retorna.
+
+Passaram lint, tipos da aplicação e dos testes, **80 Vitest em 14 arquivos**, build e **206 E2E Chromium**, sem retentativas. O build foi executado pelo servidor da suíte completa; permanece o aviso conhecido de bundle acima de 500 kB. `git diff --check` passou. Foram inspecionadas capturas da confirmação em **390×844 e 1280×720**, guardadas em `codigo-base/test-results/`. Tab/Shift+Tab permanecem na confirmação, Não recebe foco inicial e Escape devolve foco à aula sem fechar o detalhe.
+
+Correção restrita ao cliente, sem migrações, alterações de RLS/funções SQL ou escrita remota. HTTP simulado valida cliques e contratos de requisição, sem comprovar regras do banco real. Arquitetura e estilo atualizados; alterações locais, sem commit/push.
+
+## Identidade visual de login e cadastro — 02/12/2026
+
+Login, cadastro e confirmação agora compartilham [AuthLayout](../codigo-base/src/components/auth/AuthLayout.tsx) e seu CSS, usando os tokens da plataforma. A marca usa ícone e “athen” em Gabriela, como no header público; o navegador confirmou Gabriela e Google Sans carregadas, além das famílias computadas para marca/títulos e controles. Campos têm autocomplete explícito; Mostrar/Ocultar anuncia seu estado e as mensagens usam `role="status"`.
+
+Passaram lint, tipos da aplicação e dos testes, **80 Vitest em 14 arquivos**, build e **194 E2E Chromium**, sem retentativas. A suíte inclui login válido/inválido, cadastro aceito/recusado, OAuth Google, mensagens extensas e acesso ao conteúdo em 320×480, 844×390, 1024×360 e 1280×720; a confirmação também é exercitada em 320×201. O build rodou pelo servidor da suíte completa e mantém o aviso conhecido de bundle acima de 500 kB. `git diff --check` passou.
+
+Foram inspecionadas capturas de login/cadastro em **390×900 e 1440×900**, além de carregamento, erro e confirmação em **320×480**; Mostrar/Ocultar foi acionado por teclado e as ações de autenticação permaneceram bloqueadas durante o pedido pendente. Evidências locais: `.scratch/auth-*.png`. HTTP simulado não comprova autenticação remota nem entrega de e-mail; não houve mudança de regras de autenticação/persistência, migração ou teste com teclado virtual/dispositivo físico. Estilo e responsividade documentados. Alterações locais, sem commit/push.
+
+## Ajustes da landing — 02/12/2026
+
+O teste geométrico de [home-page.spec.ts](../codigo-base/tests/e2e/home-page.spec.ts) reproduziu a marca de fundo com **320×640px** em viewport de 320px. A causa era o limite global de largura das imagens combinado à altura fixa. As três marcas decorativas agora preservam dimensões quadradas, com o excedente recortado pelas seções. O teste passou em 320 e 390px após a correção.
+
+O header navega para Cursos, Como funciona e Gamificação sem exigir conta, e oferece **Acessar Plataforma** para `/dashboard` quando autenticado. A suíte cobre os destinos em desktop/mobile para visitantes/autenticados, fechamento do menu, alinhamento em 768/1024/1440px, chegada de uma página complementar e ausência de formulário, Criar conta, Ver como funciona e avaliação média no hero. A chegada de `/sobre` inicialmente falhou por tentar rolar antes da montagem da landing; a aplicação da âncora após carregar o conteúdo resolveu o caso.
+
+Passaram lint, tipos da aplicação e dos testes, **80 Vitest em 14 arquivos**, build e **194 E2E Chromium**, sem retentativas. O build foi executado pelo servidor da suíte completa; permanece o aviso conhecido de bundle acima de 500 kB. `git diff --check` passou. Foram inspecionadas capturas em **320×844, 390×900 e 1440×900**, e o menu móvel foi operado com Enter/Tab, confirmando a seleção de Cursos e o recolhimento. Capturas da suíte ficam em `codigo-base/test-results/`; a captura adicional de 320px está em `.scratch/landing-20261202-mobile-320.png`.
+
+HTTP simulado não comprova backend real; não houve mudança de persistência, ensaio SQL ou teste em dispositivo físico. Documentação de estilo e arquitetura atualizada. Alterações locais, sem commit/push.
+
 ## Expectativas E2E do PR #79 — 01/12/2026
 
 O [CI 123](https://github.com/VitorSoaresGoncalves/Athen/actions/runs/46777391755) passou em qualidade, integração SQL e jornada real, mas teve **189 E2E aprovados e dois reprovados**, repetidos nas duas retentativas. Os dois casos reproduziram localmente: `course-editor.spec.ts` ainda procurava o texto vazio com ponto final, que virou um título sem ponto no gerenciador; `course-review.spec.ts` esperava um único botão no cartão após recuperação, embora fechar tenha sido movido para dentro dele.
