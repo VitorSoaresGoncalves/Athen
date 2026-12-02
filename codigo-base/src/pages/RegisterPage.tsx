@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { supabase, supabaseConfigured } from "../lib/supabase";
 import AuthLayout from "../components/auth/AuthLayout";
+import GoogleAuth from "../components/auth/GoogleAuth";
 
 export function RegisterPage() {
   const [email, setEmail] = useState("");
@@ -46,30 +47,6 @@ export function RegisterPage() {
     setMessage("Cadastro realizado com sucesso!");
     setRegistered(true);
     setLoading(false);
-  };
-
-  // Cadastro/entrada com Google: o Supabase cria a conta no primeiro acesso e volta
-  // ao /dashboard com a sessão ativa. O Google não leva cargo nem nome de usuário,
-  // então a conta nasce como estudante, com o nome de usuário derivado do e-mail.
-  const handleGoogleSignUp = async () => {
-    if (!supabaseConfigured) {
-      setMessage("Supabase não configurado.");
-      return;
-    }
-
-    setGoogleLoading(true);
-    setMessage("Redirecionando para o Google...");
-
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/dashboard` },
-    });
-
-    // Em caso de sucesso o navegador sai da página; só chegamos aqui se houve erro.
-    if (error) {
-      setMessage(`Falha ao cadastrar com Google: ${error.message}`);
-      setGoogleLoading(false);
-    }
   };
 
   if (registered) {
@@ -187,16 +164,7 @@ export function RegisterPage() {
         <span />
       </div>
 
-      <button
-        type="button"
-        onClick={() => void handleGoogleSignUp()}
-        disabled={loading || googleLoading}
-        className="auth-google"
-      >
-        <img src="/google.svg" alt="" width={18} height={18} className="size-[18px] shrink-0" aria-hidden="true" />
-        Cadastrar com Google
-      </button>
-      <p className="auth-note">Contas criadas com o Google entram como Estudante.</p>
+      <GoogleAuth mode="register" disabled={loading || googleLoading} onBusyChange={setGoogleLoading} />
 
       <p className="auth-switch">
         Já tem conta?{" "}

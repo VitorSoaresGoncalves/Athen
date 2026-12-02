@@ -1,4 +1,5 @@
 import { test, expect, installPlatform } from './support/platform'
+import { installGoogle } from './support/google'
 
 const protectedRoutes = ['/crud', '/dashboard', '/salas', '/profile', '/configuracoes', '/amigos', '/caderno', '/notificacoes', '/catalogo', '/criar-curso', '/ligas', '/missoes', '/missoes/inexistente']
 for (const path of protectedRoutes) {
@@ -28,31 +29,154 @@ test('login inválido mantém o formulário e permite tentar novamente', async (
   await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeEnabled()
 })
 
-test('entrar com Google redireciona ao provedor com retorno para o dashboard', async ({ page }) => {
-  await installPlatform(page, false)
-  let autorizacao = ''
-  await page.route('**/auth/v1/authorize**', route => {
-    autorizacao = route.request().url()
-    return route.fulfill({ status: 200, contentType: 'text/html', body: '<p>Google</p>' })
-  })
+test('conta Google existente entra sem pedir nome ou cargo', async ({ page }) => {
+  const backend = await installPlatform(page, false)
+  await installGoogle(page)
+  await page.route('**/api/google-auth', route => route.fulfill({ json: { requiresProfile: false } }))
   await page.goto('/login-page')
   await page.getByRole('button', { name: 'Entrar com Google', exact: true }).click()
-  await expect.poll(() => autorizacao).toContain('provider=google')
-  expect(decodeURIComponent(autorizacao)).toContain('/dashboard')
+  await expect(page).toHaveURL('/dashboard')
+  expect(backend.calls.find(call => call.path === 'token')?.body).toMatchObject({ provider: 'google', id_token: 'fixture-google-token' })
 })
 
-test('cadastrar com Google redireciona ao provedor sem exigir o formulário', async ({ page }) => {
-  await installPlatform(page, false)
-  let autorizacao = ''
-  await page.route('**/auth/v1/authorize**', route => {
-    autorizacao = route.request().url()
-    return route.fulfill({ status: 200, contentType: 'text/html', body: '<p>Google</p>' })
+test('cadastro Google exige nome e cargo antes de iniciar a sessão', async ({ page }) => {
+  const backend = await installPlatform(page, false)
+  await installGoogle(page)
+  const requests: Record<string, unknown>[] = []
+  await page.route('**/api/google-auth', route => {
+    const body = route.request().postDataJSON()
+    requests.push(body)
+    return route.fulfill({ json: { requiresProfile: !body.profile } })
   })
   await page.goto('/register-page')
   await page.getByRole('button', { name: 'Cadastrar com Google', exact: true }).click()
-  await expect.poll(() => autorizacao).toContain('provider=google')
-  expect(decodeURIComponent(autorizacao)).toContain('/dashboard')
+  const dialog = page.getByRole('dialog', { name: 'Complete seu cadastro' })
+  await expect(dialog).toBeVisible()
+  expect(backend.calls.some(call => call.path === 'token')).toBe(false)
+  await dialog.getByLabel('Nome de usuário').fill('nova_educadora')
+  await dialog.getByLabel('Cargo').selectOption('educator')
+  await dialog.getByRole('button', { name: 'Concluir cadastro' }).click()
+  await expect(page).toHaveURL('/dashboard')
+  expect(requests).toHaveLength(2)
+  expect(requests[1]).toMatchObject({ profile: { username: 'nova_educadora', role: 'educator' } })
+  expect(backend.calls.filter(call => call.path === 'token')).toHaveLength(1)
 })
+
+test('conta Google nova pelo login também precisa concluir o cadastro; cancelar não cria sessão', async ({ page }) => {
+  const backend = await installPlatform(page, false)
+  await installGoogle(page)
+  let requests = 0
+  await page.route('**/api/google-auth', route => { requests++; return route.fulfill({ json: { requiresProfile: true } }) })
+  await page.goto('/login-page')
+  await page.getByRole('button', { name: 'Entrar com Google', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Complete seu cadastro' })
+  await expect(dialog).toBeVisible()
+  await dialog.getByLabel('Nome de usuário').fill('rascunho')
+  await page.keyboard.press('Escape')
+  await expect(dialog).not.toBeVisible()
+  expect(requests).toBe(1)
+  expect(backend.calls.some(call => call.path === 'token')).toBe(false)
+  await page.getByRole('button', { name: 'Entrar com Google', exact: true }).click()
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByLabel('Nome de usuário')).toHaveValue('')
+  await dialog.getByRole('button', { name: 'Cancelar' }).click()
+  await expect(page).toHaveURL('/login-page')
+})
+
+test('conflito de nome mantém os campos e permite nova tentativa sem sessão prematura', async ({ page }) => {
+  const backend = await installPlatform(page, false)
+  await installGoogle(page)
+  let completions = 0
+  await page.route('**/api/google-auth', route => {
+    const body = route.request().postDataJSON()
+    if (!body.profile) return route.fulfill({ json: { requiresProfile: true } })
+    completions++
+    return completions === 1 ? route.fulfill({ status: 409, json: { message: 'Nome em uso. Escolha outro.' } })
+      : route.fulfill({ json: { requiresProfile: false } })
+  })
+  await page.goto('/register-page')
+  await page.getByRole('button', { name: 'Cadastrar com Google', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Complete seu cadastro' })
+  await dialog.getByLabel('Nome de usuário').fill('nome_existente')
+  await dialog.getByLabel('Cargo').selectOption('student')
+  await dialog.getByRole('button', { name: 'Concluir cadastro' }).click()
+  await expect(dialog.getByText('Nome em uso. Escolha outro.')).toBeVisible()
+  await expect(dialog.getByLabel('Cargo')).toHaveValue('student')
+  expect(backend.calls.some(call => call.path === 'token')).toBe(false)
+  await dialog.getByLabel('Nome de usuário').fill('outro_nome')
+  await dialog.getByRole('button', { name: 'Concluir cadastro' }).click()
+  await expect(page).toHaveURL('/dashboard')
+})
+
+test('pedido pendente não permite duplicar o cadastro nem fechar a confirmação', async ({ page }) => {
+  const backend = await installPlatform(page, false)
+  await installGoogle(page)
+  let complete!: () => void
+  const pending = new Promise<void>(resolve => { complete = resolve })
+  let requests = 0
+  await page.route('**/api/google-auth', async route => {
+    const body = route.request().postDataJSON()
+    if (!body.profile) return route.fulfill({ json: { requiresProfile: true } })
+    requests++
+    await pending
+    return route.fulfill({ json: { requiresProfile: false } })
+  })
+  await page.goto('/login-page')
+  await page.getByRole('button', { name: 'Entrar com Google', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Complete seu cadastro' })
+  await dialog.getByLabel('Nome de usuário').fill('nome_novo')
+  await dialog.getByLabel('Cargo').selectOption('educator')
+  await dialog.getByRole('button', { name: 'Concluir cadastro' }).click()
+  await expect(dialog.getByRole('button', { name: 'Criando conta...' })).toBeDisabled()
+  await expect(dialog.getByRole('button', { name: 'Cancelar' })).toBeDisabled()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeVisible()
+  expect(requests).toBe(1)
+  expect(backend.calls.some(call => call.path === 'token')).toBe(false)
+  complete()
+  await expect(page).toHaveURL('/dashboard')
+})
+
+test('token expirado mantém o cadastro e permite voltar à escolha de conta Google', async ({ page }) => {
+  const backend = await installPlatform(page, false)
+  await installGoogle(page)
+  await page.route('**/api/google-auth', route => route.fulfill({
+    status: route.request().postDataJSON().profile ? 401 : 200,
+    json: route.request().postDataJSON().profile ? { message: 'Autenticação expirada. Entre novamente.' } : { requiresProfile: true },
+  }))
+  await page.goto('/login-page')
+  await page.getByRole('button', { name: 'Entrar com Google', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Complete seu cadastro' })
+  await dialog.getByLabel('Nome de usuário').fill('nome_novo')
+  await dialog.getByLabel('Cargo').selectOption('student')
+  await dialog.getByRole('button', { name: 'Concluir cadastro' }).click()
+  await expect(dialog.getByText('Autenticação expirada. Entre novamente.')).toBeVisible()
+  expect(backend.calls.some(call => call.path === 'token')).toBe(false)
+  await dialog.getByRole('button', { name: 'Cancelar' }).click()
+  await expect(page.getByRole('button', { name: 'Entrar com Google', exact: true })).toBeEnabled()
+})
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 720 }]) {
+  test(`popup Google acessível em ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await installPlatform(page, false)
+    await installGoogle(page)
+    await page.route('**/api/google-auth', route => route.fulfill({ json: { requiresProfile: true } }))
+    await page.goto('/register-page')
+    await page.getByRole('button', { name: 'Cadastrar com Google', exact: true }).click()
+    const dialog = page.getByRole('dialog', { name: 'Complete seu cadastro' })
+    await expect(dialog.getByLabel('Nome de usuário')).toBeFocused()
+    await page.keyboard.press('Shift+Tab')
+    await expect(dialog.getByRole('button', { name: 'Cancelar' })).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(dialog.getByLabel('Nome de usuário')).toBeFocused()
+    await dialog.getByLabel('Nome de usuário').fill('nome_escolhido')
+    await dialog.getByLabel('Cargo').selectOption('educator')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    expect(await page.evaluate(() => `${JSON.stringify(localStorage)}${JSON.stringify(sessionStorage)}${location.href}`)).not.toContain('fixture-google-token')
+    await page.screenshot({ path: `test-results/google-profile-${viewport.width}.png` })
+  })
+}
 
 test('cadastro envia papel e nome de usuário e oferece retorno ao login', async ({ page }) => {
   const backend = await installPlatform(page, false)

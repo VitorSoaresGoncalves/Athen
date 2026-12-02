@@ -1,5 +1,7 @@
 # Banco de dados atual
 
+O cadastro Google usa o endpoint de servidor descrito na [arquitetura](../arquitetura.md#caminho-de-uma-interação), sem migrações: nome e cargo chegam em `user_metadata` na criação administrativa de `auth.users`, e o trigger existente cria `profiles`. O cliente continua sem permissão para atualizar `role`; o endpoint também não atualiza perfis existentes. Não há novos grants, tabelas ou funções SQL. A preparação e os limites do fluxo ficam no [README](../../README.md#cadastro-e-login-com-google).
+
 Referência do modelo usado pelo cliente, conferida com a sequência SQL numerada `0001–0045` da branch `issue/47-revisao-esporadica` em 2026-11-16. A revisão de curso acrescenta `0042–0045`. Esta conferência documental não executou migrações nem consultou o banco remoto; os tipos gerados e os registros históricos abaixo não comprovam o esquema aplicado em outro ambiente.
 
 ### Histórico de aplicação no remoto

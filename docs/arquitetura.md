@@ -9,6 +9,7 @@ Referência da arquitetura do projeto. O [diagrama atual](diagramas/arquitetura-
 3. As telas mantêm estado com React e chamam os módulos de consulta em [repositories.ts](../codigo-base/src/data/repositories.ts). Também há chamadas diretas de autenticação e Storage nas telas.
 4. O [cliente Supabase](../codigo-base/src/lib/supabase.ts) usa as variáveis de ambiente do Vite e os [tipos gerados](../codigo-base/src/types/database.ts).
 5. O SDK acessa Auth, consultas sobre tabelas e views, RPCs SQL e Storage. As políticas RLS e funções SQL controlam as operações permitidas e os cálculos persistidos.
+6. O cadastro Google passa por [GoogleAuth](../codigo-base/src/components/auth/GoogleAuth.tsx) e pelo endpoint Node [google-auth.ts](../codigo-base/api/google-auth.ts), servido pela Vercel ou pelo adaptador de desenvolvimento do Vite. [google-registration.ts](../codigo-base/server/google-registration.ts) verifica assinatura, emissor, audiência, validade e nonce do ID token antes de consultar contas com Auth Admin. Contas novas escolhem nome/cargo e são criadas com esses metadados antes de `signInWithIdToken`; contas existentes são preservadas. Configuração e limitações ficam no [README](../README.md#cadastro-e-login-com-google).
 
 A proteção de rota verifica sessão, não permissão de administrador. A autorização de dados deve ser conferida no SQL; ocultar uma ação na tela não substitui essa autorização.
 
@@ -38,7 +39,7 @@ Caminhos abaixo são relativos a `codigo-base/`.
 | Layout e tema | `src/components/layout/PageLayout.tsx`/`PageLayout.css`, `src/components/sidebar/SidebarLeft.tsx`/`SidebarLeft.css`, `src/index.css` | Reserva única pelo offset efetivo, largura física de 260px e disclosure móvel compartilhado; regras no [guia de estilos](estilo-padrao.md) e [responsividade](responsividade.md) |
 | Regras persistidas | `supabase/migrations/` | RLS, tentativas, XP, conclusões, rankings e demais regras SQL |
 
-A implementação atual concentra muita composição de dados nas telas. Não há uma pasta `src/domain/` nem TanStack Query neste checkout; referências antigas a esses módulos não descrevem a estrutura presente. `repositories.ts` é um arquivo compartilhado com vários módulos por conceito, e não há uma implementação intermediária de servidor Node no código consultado.
+A implementação atual concentra muita composição de dados nas telas. Não há uma pasta `src/domain/` nem TanStack Query neste checkout; referências antigas a esses módulos não descrevem a estrutura presente. `repositories.ts` é um arquivo compartilhado com vários módulos por conceito. O endpoint de cadastro Google é a exceção ao acesso direto do cliente ao Supabase: sua chave administrativa fica exclusivamente no servidor e seu contrato permite apenas criar a própria conta verificada como Estudante ou Educador, sem atualizar cargos existentes.
 
 ## Aula, conclusão e XP
 

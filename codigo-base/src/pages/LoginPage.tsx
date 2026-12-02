@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { supabase, supabaseConfigured } from "../lib/supabase";
 import AuthLayout from "../components/auth/AuthLayout";
+import GoogleAuth from "../components/auth/GoogleAuth";
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -38,30 +39,6 @@ export function LoginPage() {
 
     setLoading(false);
     navigate("/dashboard");
-  };
-
-  // Inicia o login com Google: o Supabase redireciona o navegador ao Google e, depois
-  // da autorização, de volta ao /dashboard, já com a sessão criada. O listener
-  // onAuthStateChange do ProtectedRoute reconhece essa sessão automaticamente.
-  const handleGoogleLogin = async () => {
-    if (!supabaseConfigured) {
-      setMessage("Supabase não configurado.");
-      return;
-    }
-
-    setGoogleLoading(true);
-    setMessage("Redirecionando para o Google...");
-
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/dashboard` },
-    });
-
-    // Em caso de sucesso o navegador sai da página; só chegamos aqui se houve erro.
-    if (error) {
-      setMessage(`Falha ao entrar com Google: ${error.message}`);
-      setGoogleLoading(false);
-    }
   };
 
   return (
@@ -129,15 +106,7 @@ export function LoginPage() {
         <span />
       </div>
 
-      <button
-        type="button"
-        onClick={() => void handleGoogleLogin()}
-        disabled={loading || googleLoading}
-        className="auth-google"
-      >
-        <img src="/google.svg" alt="" width={18} height={18} className="size-[18px] shrink-0" aria-hidden="true" />
-        Entrar com Google
-      </button>
+      <GoogleAuth mode="login" disabled={loading || googleLoading} onBusyChange={setGoogleLoading} />
 
       <p className="auth-switch">
         Não tem conta?{" "}

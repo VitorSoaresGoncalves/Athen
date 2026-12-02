@@ -1,5 +1,15 @@
 # Testes e validações
 
+## Nome e cargo no cadastro Google — 02/12/2026
+
+O fluxo anterior criava a conta no retorno OAuth ao dashboard e pulava os metadados preenchidos no cadastro por e-mail. O fluxo novo verifica o ID token Google no servidor antes de criar qualquer conta. Novos usuários escolhem nome e cargo no popup; o endpoint cria `auth.users` com os metadados consumidos pelo trigger existente, e então o navegador inicia a sessão. Contas existentes são preservadas, inclusive quando o pedido inclui um cargo diferente.
+
+Passaram lint, tipos da aplicação e dos testes, build, **107 Vitest em 17 arquivos** e **212 E2E Chromium**, sem retentativas. Após os ajustes finais de timeout e limpeza do efeito em StrictMode, passaram novamente build, **27 testes direcionados** e **25 E2E de autenticação**. A cobertura inclui assinatura/audiência/emissor/expiração, nonce, paginação de contas, cargo permitido, nome, colisão, origem HTTP, respostas sem credenciais, Client ID ausente e inicialização única do botão.
+
+Os E2E exercitam primeiro acesso pelos botões de login/cadastro, conta existente, confirmação, cancelamento por botão/Escape sem sessão, conflito de nome com retry, pedido pendente sem duplicação e token expirado. Capturas **390×844 e 1280×720** em `codigo-base/test-results/google-profile-*.png` foram inspecionadas; Tab/Shift+Tab permanecem no popup e o token não aparece em armazenamento persistente ou URL. O servidor administrativo não aparece no bundle do cliente. Mantém-se o aviso conhecido de bundle acima de 500 kB.
+
+O E2E simula Google e Supabase HTTP; os testes criptográficos usam chaves reais locais. Não foi efetuado cadastro real com Google nem consulta/escrita remota. Sem migrações, alterações de RLS, funções SQL ou tipos gerados; os ensaios SQL não foram repetidos. A ativação em produção depende das variáveis e origens documentadas no [README](../README.md#cadastro-e-login-com-google).
+
 ## Consolidação de documentação e estado local do CLI — 02/12/2026
 
 Os índices e guias dos READMEs foram reunidos no [README da raiz](../README.md), incluindo execução local, documentação, diagramas e registros de aprendizado. Os READMEs das subpastas foram removidos; links e instruções do educator apontam às novas seções. Referências aos relatórios já excluídos na limpeza foram corrigidas, preservando os registros históricos restantes. O diagrama embutido permanece igual à fonte Mermaid.

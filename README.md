@@ -48,6 +48,25 @@ npm run preview
 
 `npm ci` executa o `prepare`, que configura os hooks do Husky. As referências de agentes ficam em `AGENTS.md` e `.agents/`; `.opencode/` mantém os perfis e o comando `/deliver`, conforme o [protocolo do time](docs/agents/time-opencode.md).
 
+### Cadastro e login com Google
+
+O Google Identity Services confirma a identidade antes da criação da conta no Supabase. Contas novas escolhem nome de usuário e cargo em um popup; contas existentes entram sem modificar o perfil. O endpoint [google-auth.ts](codigo-base/api/google-auth.ts) verifica o token e cria a conta com os metadados que o trigger existente já consome. Não há migração de banco.
+
+Configure no ambiente da Vercel (com diretório raiz `codigo-base`):
+
+- `VITE_GOOGLE_CLIENT_ID`: Client ID web do Google, igual ao configurado no provedor Google do Supabase. É público e precisa estar disponível no build.
+- `SUPABASE_SERVICE_ROLE_KEY`: chave administrativa do mesmo projeto Supabase, exclusivamente no servidor; nunca usar prefixo `VITE_`.
+- `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`: configuração já usada pela aplicação. `SUPABASE_URL` pode substituir a URL no servidor.
+- `APP_ORIGIN`: origem exata de um domínio personalizado, quando necessário. As origens `https://VERCEL_URL` e `https://VERCEL_PROJECT_PRODUCTION_URL` são aceitas automaticamente.
+
+No Client ID do Google Cloud, autorize as origens JavaScript usadas pela aplicação (produção e desenvolvimento). Mantenha o provedor Google habilitado no Supabase com a verificação de nonce ativa. O fluxo usa [ID tokens](https://supabase.com/docs/guides/auth/social-sign-in/auth-google), não precisa de um novo callback OAuth e não envia a chave administrativa ao navegador.
+
+Em desenvolvimento, adicione as variáveis a `.env.local` e configure `APP_ORIGIN` para a origem exata exibida por `npm run dev` (exemplo: `http://localhost:5173`). O Vite serve o mesmo handler em `/api/google-auth`. `npm run preview` serve somente os arquivos estáticos; para testar o endpoint de produção use a Vercel. Após mudar variáveis públicas, refaça o build/deploy.
+
+Novos cadastros Google aceitam Gmail e Google Workspace, para os quais o Google comprova a propriedade atual do endereço; outros endereços recebem orientação para usar cadastro por e-mail. Identidades Google já vinculadas são reconhecidas pelo `sub`. Essa distinção segue a [orientação do Google](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token). Contas existentes não têm cargo corrigido por esse fluxo: alterações administrativas continuam separadas.
+
+Sem Client ID, o acesso Google fica indisponível com mensagem e o cadastro por e-mail continua disponível. Sem credencial de servidor ou com falha de verificação, o endpoint recusa o pedido sem autorizar criação automática com valores padrão. O token Google e o nonce ficam apenas em memória até concluir/cancelar o popup, sem URLs ou armazenamento persistente.
+
 ### Estado local do Supabase
 
 Versione `config.toml`, as migrações numeradas e os seeds necessários à reprodução do ambiente. A pasta `codigo-base/supabase/.temp/` contém estado interno local do CLI, incluindo metadados de vínculo e cache de versões; ela fica ignorada e fora do versionamento. Essa separação segue a [documentação do Supabase](https://supabase.com/docs/guides/local-development/cli-workflows#the-supabase).
@@ -154,6 +173,11 @@ flowchart TB
   end
 
   Repos --> Auth
+  GoogleSignup["Cadastro Google — endpoint Node na Vercel<br/>verifica ID token e cria conta com nome/cargo"]:::data
+  Pages -->|"Google Identity Services"| Google
+  Pages -->|"ID token + perfil"| GoogleSignup
+  GoogleSignup -->|"JWKS: verifica identidade"| Google
+  GoogleSignup -->|"Auth Admin: criação com metadados"| Auth
   Repos --> REST
   Pages -->|"Auth e Storage diretos via SDK"| Repos
   Repos --> Storage

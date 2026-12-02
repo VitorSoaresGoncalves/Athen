@@ -48,6 +48,11 @@ flowchart TB
   end
 
   Repos --> Auth
+  GoogleSignup["Cadastro Google — endpoint Node na Vercel<br/>verifica ID token e cria conta com nome/cargo"]:::data
+  Pages -->|"Google Identity Services"| Google
+  Pages -->|"ID token + perfil"| GoogleSignup
+  GoogleSignup -->|"JWKS: verifica identidade"| Google
+  GoogleSignup -->|"Auth Admin: criação com metadados"| Auth
   Repos --> REST
   Pages -->|"Auth e Storage diretos via SDK"| Repos
   Repos --> Storage

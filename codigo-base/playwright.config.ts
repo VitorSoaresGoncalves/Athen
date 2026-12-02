@@ -16,7 +16,7 @@ export default defineConfig({
   },
   webServer: {
     command:
-      'cross-env VITE_SUPABASE_URL=https://example.supabase.co VITE_SUPABASE_ANON_KEY=test-anon-key npm run build && npm run preview -- --host 127.0.0.1 --port 4173',
+      'cross-env VITE_SUPABASE_URL=https://example.supabase.co VITE_SUPABASE_ANON_KEY=test-anon-key VITE_GOOGLE_CLIENT_ID=test-google-client npm run build && npm run preview -- --host 127.0.0.1 --port 4173',
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: false,
     timeout: 120_000,

@@ -104,6 +104,12 @@
 .auth-divider span { flex: 1; height: 1px; background: var(--color-line); }
 .auth-message { margin-bottom: 20px; color: var(--color-violet-pale); text-align: center; font-size: 0.875rem; overflow-wrap: anywhere; }
 .auth-note { margin-top: 12px; color: var(--color-muted); text-align: center; font-size: 0.75rem; line-height: 1.6; }
+.auth-google-container { display: flex; justify-content: center; min-height: 44px; max-width: 100%; overflow: hidden; }
+.auth-google-container[inert] { opacity: 0.6; }
+.auth-google-profile { display: block; overflow-y: auto; padding: 28px; color: var(--color-ink); font-family: var(--font-ui); }
+.auth-google-profile h2 { margin: 0 0 12px; color: var(--color-gold); }
+.auth-google-profile p { margin-bottom: 20px; line-height: 1.6; overflow-wrap: anywhere; }
+.auth-google-profile .auth-google { margin-top: 12px; }
 .auth-switch { margin-top: 24px; color: var(--color-muted); text-align: center; font-size: 0.875rem; }
 .auth-switch a { color: var(--color-gold); font-family: var(--font-ui); font-weight: 700; }
 .auth-switch a:hover { color: var(--color-gold-light); text-decoration: underline; }
