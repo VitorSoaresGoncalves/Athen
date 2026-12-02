@@ -53,6 +53,8 @@ Buscas do Catálogo e de Salas e campos de autenticação ainda herdam a fonte d
 
 O header público usa Dashboard, Catálogo e Ligas nessa ordem. A partir de 768px, a navegação fica no centro da página com duas colunas laterais iguais para marca e conta; nomes longos são truncados para preservar o alinhamento. Abaixo de 768px, os destinos aparecem centralizados no menu móvel. Não há link de criação de curso no header público. O SVG do seletor no Dashboard é centralizado nos dois eixos, sem padding lateral que desloque o ícone dentro do botão de 52px.
 
+Páginas públicas complementares crescem com o conteúdo e rolam pelo documento, sem altura fixa global no `#root`. Formulários mantêm margens verticais e mensagens extensas quebram linha; o índice lateral dos documentos legais rola quando excede a altura disponível. O contrato e os limites estão em [Responsividade](responsividade.md#páginas-complementares--01122026).
+
 `PageLayout` é a estrutura comum das páginas internas que o utilizam. Ele inclui a sidebar e reserva seu deslocamento por padrão. A largura física é `--sidebar-left-width: 260px` em `index.css`; `PageLayout.css` define `--sidebar-left-offset`, igual à largura no desktop e zero até 760px inclusive. Não duplicar a medida nem compensá-la por estilo inline. O contrato móvel e seus limites estão no [guia de responsividade](responsividade.md#incremento-1-implementado--casca-e-salas).
 
 - `contained` fornece o contêiner padrão e a base visual de corpo; `bare` deixa o conteúdo e o estilo principal com a página.

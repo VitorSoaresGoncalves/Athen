@@ -1,5 +1,15 @@
 # Testes e validações
 
+## Páginas complementares — 01/12/2026
+
+A primeira execução focal reproduziu seis falhas: topo de login/cadastro inacessível, texto de erro extenso cortado e últimos links do índice legal fora da janela baixa. A regra global de `height: 100%` em `HomePage.css` comprimia os filhos flex do `#root`; foi removida em favor da altura natural/mínima existente. Formulários receberam margens verticais e quebra de mensagens, e o índice legal passou a ter altura limitada/rolagem própria no desktop.
+
+[complementary-pages-layout.spec.ts](../codigo-base/tests/e2e/complementary-pages-layout.spec.ts) cobre login, cadastro, 401, 403, 404 com caminho extenso, 500, manutenção, Sobre, Ajuda, Termos e Privacidade em **320×480, 844×390, 1024×360 e 1280×720**. Mede texto e caixas para detectar corte horizontal, alcance de títulos/controles/rodapé e recorte por ancestrais; também verifica rolagem real com a roda do mouse, menu móvel aberto, respostas da Ajuda expandidas, busca sem resultado e mensagens extensas de autenticação. A confirmação do cadastro é exercitada após resize para **320×201**.
+
+Passaram lint, **80 Vitest em 14 arquivos**, tipos dos testes e build (inclui tipos da aplicação). A rodada com o novo arquivo e as regressões de landing/Dashboard passou **25 E2E Chromium**; após acrescentar a roda do mouse e a confirmação em altura mínima, lint/tipos e os **nove cenários complementares** passaram novamente. O Dashboard conservou a ausência de rolagem vertical prevista no seu contrato. `git diff --check` passou; permanece o aviso conhecido de bundle acima de 500 kB.
+
+Verificação focada em estrutura e geometria, sem inspeção de screenshots, conforme preferência do usuário. HTTP simulado não acessa banco real; não houve alteração de autenticação/persistência, ensaio SQL, suíte E2E completa, outros navegadores, dispositivos físicos ou teclado virtual. A estética final aguarda conferência manual. Contrato atualizado em [Responsividade](responsividade.md#páginas-complementares--01122026).
+
 ## Sidebar estável ao abrir a conta — 01/12/2026
 
 O teste focal reproduziu a rolagem extra em 1280×650: sidebar externa de **260px**, card de 232×126px e área rolável aumentando de **650 para 788px** ao abrir as opções. Nesse Chromium com barra sobreposta, a largura do card não mudou; o consumo de largura pela barra nativa em outros navegadores é uma explicação compatível com o relato, sem validação nesses navegadores. A causa confirmada foi a entrada do menu no fluxo. Agora ele se sobrepõe acima do card no desktop; a rolagem necessária por altura curta recebe barra fina com a paleta da página.
