@@ -368,6 +368,8 @@ Execute pipeline, gate SQL e jornadas em série conforme a coordenação: `build
 
 O GitHub Actions executa, em eventos elegíveis:
 
+O workflow também aceita disparo manual (`workflow_dispatch`) sobre uma referência selecionada, executando os mesmos jobs. Isso permite validar a revisão exata da entrega quando o evento automático de PR não inicia uma execução.
+
 1. `quality`: lint, tipos, Vitest, tipos dos testes e build.
 2. Após `quality`, `e2e`: os casos simulados descobertos pelo Playwright.
 3. Também após `quality`, `integration`: Supabase descartável, harness SQL e jornada real; encerra a pilha mesmo em falha.
