@@ -15,7 +15,7 @@ export default function FeaturedCoursesSection({ courses, loading, error, catego
   const goTo = useGuardedNavigate();
 
   return (
-    <section id="cursos" className="px-6 md:px-16 py-16">
+    <section id="cursos" className="scroll-mt-24 px-6 md:px-16 py-16">
       <div className="flex items-center justify-between mb-10 gap-4">
         <h2 className="text-3xl md:text-4xl" style={{ fontFamily: "var(--font-display)", color: "#F4EEFF" }}>
           {category ? `Cursos de ${category}` : "Cursos em destaque"}

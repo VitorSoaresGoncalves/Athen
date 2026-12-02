@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-type NomeIcone = "search" | "sliders" | "plus" | "close" | "arrow" | "play" | "chevron" | "check" | "clock" | "grid" | "rows" | "prev" | "next";
+type NomeIcone = "search" | "sliders" | "plus" | "close" | "arrow" | "play" | "chevron" | "check" | "clock" | "grid" | "rows" | "prev" | "next" | "lock";
 
 const caminhos: Record<NomeIcone, ReactNode> = {
   search: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></>,
@@ -13,6 +13,7 @@ const caminhos: Record<NomeIcone, ReactNode> = {
   close: <path d="m6 6 12 12M18 6 6 18" />,
   arrow: <path d="M5 12h14M14 7l5 5-5 5" />,
   play: <path d="m9 7 8 5-8 5Z" />,
+  lock: <><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>,
   chevron: <path d="m8 10 4 4 4-4" />,
   check: <path d="m5 12 4 4L19 6" />,
   clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
