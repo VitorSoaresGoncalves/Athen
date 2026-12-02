@@ -64,7 +64,7 @@ export function LoginPage() {
   };
 
   return (
-    <main className="flex min-h-svh items-center justify-center bg-[#141322] px-4 font-body text-[#f4eeff]">
+    <main className="flex min-h-svh items-center justify-center bg-[#141322] px-4 py-10 font-body text-[#f4eeff]">
       <div className="w-full max-w-[400px] rounded-2xl border border-[#a486d5]/25 bg-[#1d1a31] p-8 shadow-2xl shadow-black/40">
         <div className="mb-8 text-center">
           <p className="font-display text-[32px] tracking-[5px] text-gold">ATHEN</p>
@@ -113,7 +113,7 @@ export function LoginPage() {
           </div>
 
           {message && (
-            <p className="mb-4 text-center text-sm text-[#d8c9f2]">{message}</p>
+            <p className="mb-4 text-center text-sm text-[#d8c9f2] [overflow-wrap:anywhere]">{message}</p>
           )}
 
           <button

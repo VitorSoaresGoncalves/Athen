@@ -1,9 +1,3 @@
-html,
-body,
-#root {
-  height: 100%;
-}
-
 @media (min-width: 768px) {
   /* Flancos iguais mantêm os links no eixo da página, mesmo com conta longa. */
   .home-header { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: 16px; }
