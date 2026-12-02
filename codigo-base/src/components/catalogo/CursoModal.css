@@ -87,7 +87,8 @@
   border: 0;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
-.catalogo__aula:hover { @apply bg-white/5 text-ink; }
+.catalogo__aula:not(:disabled):hover { @apply bg-white/5 text-ink; }
+.catalogo__aula:disabled { cursor: not-allowed; opacity: 0.55; }
 .catalogo__aula-play { @apply grid size-[24px] place-items-center rounded-[7px] bg-gold/10 text-gold; }
 .catalogo__aula small { @apply text-[11px] text-violet-pale/80; }
 .catalogo__aula--concluida .catalogo__aula-play { @apply bg-gold text-violet; }
