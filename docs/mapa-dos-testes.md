@@ -19,7 +19,7 @@ O incremento seguinte acrescenta a lista desenhada do notebook em `CursoNotebook
 
 > **Referência atualizada na branch `issue/53-responsividade`, em 2026-11-24.** Catálogo conferido com os testes e configurações versionados nesta revisão. Resultados de execução estão na seção 6; configuração de CI não equivale a uma execução remota aprovada.
 
-Este documento detalha [o guia de execução](testes.md) e complementa o [plano da issue 42](testes-issue-42.md). As seções 2 e 3 descrevem o trabalho local dos desenvolvedores; a seção 4 separa o que roda automaticamente no GitHub Actions e o que está configurado na Vercel.
+Este documento detalha [o guia de execução](testes.md) e os cenários das suítes versionadas. Os planos separados das issues 42 e 47 foram removidos na limpeza documental. As seções 2 e 3 descrevem o trabalho local dos desenvolvedores; a seção 4 separa o que roda automaticamente no GitHub Actions e o que está configurado na Vercel.
 
 ## 1. Decisões sobre utilidade e cobertura
 
@@ -170,7 +170,7 @@ Por se tratar de banco local descartável, a conta e a atividade de cada execuç
 
 ## 3. Banco de dados e ensaios locais
 
-Esta seção descreve as fontes SQL versionadas, conferidas por leitura em 2026-11-09. Não constitui registro de execução dos ensaios. O plano funcional complementar está em [Testes da issue 42](testes-issue-42.md); as afirmações abaixo distinguem os cenários planejados das asserções efetivamente implementadas.
+Esta seção descreve as fontes SQL versionadas, conferidas por leitura em 2026-11-09. Não constitui registro de execução dos ensaios. As afirmações abaixo distinguem os cenários planejados das asserções efetivamente implementadas; os comandos vigentes ficam em [Testes](testes.md).
 
 ### Harness atual: execução, ambiente e isolamento
 
@@ -243,7 +243,7 @@ Esse arquivo monta 14 usuários e dois grupos; o principal tem 12 participantes 
 | Grupo pequeno e piso | No outro grupo, exige permanência de zero no Bronze e de participante positivo em grupo pequeno. | Evitar rebaixamento abaixo do Bronze ou promoção sem mínimo de participantes positivos. |
 | Teto Mestre | Muda o grupo para Mestre e exige projeção ainda em Mestre. | Evitar categoria acima do teto. |
 
-O plano em [Testes da issue 42](testes-issue-42.md) ainda cita o corte em grupo grande como complementar/manual; esta suíte já cobre um grupo com dez positivos, empate na promoção e comparação com fechamento. Isso não significa cobertura de toda combinação possível de empates ou distribuição de grupos.
+O plano histórico da issue 42 citava o corte em grupo grande como complementar/manual; esta suíte já cobre um grupo com dez positivos, empate na promoção e comparação com fechamento. Isso não significa cobertura de toda combinação possível de empates ou distribuição de grupos.
 
 ### Missões e segurança do fluxo: `missions.sql`
 
@@ -274,7 +274,7 @@ Os três arquivos de upgrade seguintes existem, mas não integram `npm run test:
 
 ### Cenário persistido para inspeção: `seed_teste.sql`
 
-[seed_teste.sql](../codigo-base/supabase/testes-issue-42/seed_teste.sql) prepara uma demonstração determinística usando o seed base: Carla erra e depois acerta, Diego acerta de primeira, cria temporada corrente, temporada vencida com evento real de 120 XP e temporada atrasada para alerta, além de conclusões para elegibilidade. Pode apoiar inspeção manual de servidor/UI e o roteiro de [Testes da issue 42](testes-issue-42.md). Não é teste auto-verificável e não faz parte do runner.
+[seed_teste.sql](../codigo-base/supabase/testes-issue-42/seed_teste.sql) prepara uma demonstração determinística usando o seed base: Carla erra e depois acerta, Diego acerta de primeira, cria temporada corrente, temporada vencida com evento real de 120 XP e temporada atrasada para alerta, além de conclusões para elegibilidade. Pode apoiar inspeção manual de servidor/UI e ensaios complementares da issue 42. Não é teste auto-verificável e não faz parte do runner.
 
 Ao contrário dos ensaios do harness, não envolve todo o cenário em transação revertida. Sua limpeza apaga todos os eventos de XP, atribuições/ocorrências de missão, entradas/grupos/temporadas e parte das atividades das contas de teste; o comentário de que só remove dados do cenário não corresponde ao alcance desses `DELETE`. Use apenas banco descartável de ensaio. A temporada corrente recebe `season_xp` plantado; após a `0041`, leituras ao vivo usam o ledger, portanto esses saldos artificiais não comprovam a classificação exibida. O agendador real também pode fechar a temporada atrasada antes da inspeção.
 

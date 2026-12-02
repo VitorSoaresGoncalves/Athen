@@ -4,7 +4,7 @@ Regra de colaboração para qualquer agente que participe do desenvolvimento do 
 
 ## Contexto antes da execução
 
-1. Leia [AGENTS.md](../AGENTS.md) e a referência correspondente à tarefa no [índice](README.md).
+1. Leia [AGENTS.md](../AGENTS.md) e a referência correspondente à tarefa no [índice](../README.md#documentação).
 2. Identifique o escopo e os critérios de conclusão da solicitação. O YouTrack é mantido manualmente pela equipe, independente da execução dos agentes, conforme [Convenções](convencoes.md#branches-e-revisão); specs e tickets das skills usam o [tracker local](agents/issue-tracker.md).
 3. Confira código e configurações relevantes antes de confiar em descrições, diagramas ou capturas antigas. Distinga regra pretendida, comportamento observado e proposta de mudança.
 
@@ -14,7 +14,7 @@ Escolha a ferramenta por seus acessos e recursos disponíveis nesta sessão: lei
 
 - Com acesso ao repositório, o agente lê as fontes diretamente e relata o que alterou e verificou.
 - Sem esse acesso, forneça os trechos e documentos pertinentes; trate a saída como rascunho até integração e validação local.
-- Os arquivos específicos de ferramenta e o steering remetem a `AGENTS.md`. As skills canônicas ficam em `.agents/skills/`; o [setup da aplicação](../codigo-base/README.md) explica os links de compatibilidade.
+- `AGENTS.md` e `.agents/` concentram as referências de agentes de IA. Os perfis e o comando de entrega em `.opencode/` seguem essas referências e o protocolo do time.
 
 ## Execução e responsabilidade
 

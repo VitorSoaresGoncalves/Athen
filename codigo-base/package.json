@@ -25,7 +25,7 @@
     "test:e2e": "playwright test",
     "test:e2e:live": "playwright test --config playwright.live.config.ts",
     "preview": "vite preview",
-    "prepare": "cd .. && husky codigo-base/.husky && node scripts/link-skills.mjs"
+    "prepare": "cd .. && husky codigo-base/.husky"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": "eslint --fix"

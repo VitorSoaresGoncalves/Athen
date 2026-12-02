@@ -110,7 +110,7 @@ Para cada critério, associe evidência à versão atual do trabalho: comando/di
 
 Registre verificações como PASSOU, FALHOU, NÃO EXECUTADO ou NÃO APLICÁVEL. Justifique as duas últimas; indisponibilidade de ambiente não transforma uma verificação aplicável em não aplicável. Revisão humana, PR, CI, Preview e deploy são estados separados: validação local não comprova entrega remota. Registre o uso de IA conforme o fluxo do projeto quando um PR for solicitado.
 
-O educator segue o [guia de aprendizado](../aprendizado/issues/README.md). Se faltar validação, seu registro permanece identificado como parcial. Em documentação/configuração do time, valide caminhos, sintaxe, descoberta no OpenCode e coerência das permissões; isso não comprova comportamento de agentes em uma execução real com modelos.
+O educator segue o [guia de aprendizado](../../README.md#registros-de-aprendizado). Se faltar validação, seu registro permanece identificado como parcial. Em documentação/configuração do time, valide caminhos, sintaxe, descoberta no OpenCode e coerência das permissões; isso não comprova comportamento de agentes em uma execução real com modelos.
 
 ## Referências externas
 

@@ -1,5 +1,13 @@
 # Testes e validações
 
+## Consolidação de documentação e estado local do CLI — 02/12/2026
+
+Os índices e guias dos READMEs foram reunidos no [README da raiz](../README.md), incluindo execução local, documentação, diagramas e registros de aprendizado. Os READMEs das subpastas foram removidos; links e instruções do educator apontam às novas seções. Referências aos relatórios já excluídos na limpeza foram corrigidas, preservando os registros históricos restantes. O diagrama embutido permanece igual à fonte Mermaid.
+
+Os dois arquivos rastreados de `supabase/.temp` foram retirados do índice Git, mantendo a pasta local e as regras de ignore. A aplicação usa as variáveis do cliente e não depende desses arquivos no repositório. Não houve execução de comandos contra o banco remoto.
+
+Passaram lint, tipos da aplicação pelo build, **80 Vitest em 14 arquivos**, tipos dos testes e build. A checagem de caminhos Markdown não encontrou destinos locais ausentes nos documentos do projeto; exemplos das skills foram excluídos dessa checagem. Os links de seção para o README e a existência de um único README do projeto também foram conferidos. `git diff --check` passou. Permanece o aviso conhecido de bundle acima de 500 kB; E2E e SQL não foram repetidos nesta revisão documental e de assets sem referências.
+
 ## Matrícula e desbloqueio no popup do Catálogo — 02/12/2026
 
 As duas regressões iniciais de [catalog-lesson-access.spec.ts](../codigo-base/tests/e2e/catalog-lesson-access.spec.ts) falharam antes da correção: a primeira aula abria diretamente sem confirmação e uma aula posterior permanecia habilitada sem matrícula. O manipulador do popup ignorava matrícula e sequência de conclusões, embora o Dashboard já calculasse o bloqueio sequencial.
@@ -334,7 +342,7 @@ A [jornada real](../codigo-base/tests/live/local-study.spec.ts) usa [configuraç
 
 A jornada `local-study` deixa sua conta e atividade no banco descartável para diagnóstico. As jornadas de revisão usam fixtures próprias e as removem ao concluir, preservando dados preexistentes. Os testes SQL e as jornadas reais devem rodar sequencialmente. As suítes real e simulada também devem rodar sequencialmente, pois ambas escrevem `dist/`. `local-study` não exige `SUPABASE_DB_URL`; as jornadas de revisão exigem essa variável para preparar e conferir fixtures por conexão PostgreSQL local, além de usar Auth/PostgREST reais no navegador.
 
-O [plano da issue 42](testes-issue-42.md) traz ensaios adicionais. Fixtures/checagens de upgrade ainda exigem migração entre etapas, na mesma transação revertida. Entrega real do alerta e operação do cron não são comprovadas pelos testes de interface.
+Os [ensaios complementares da issue 42](../codigo-base/supabase/testes-issue-42/) incluem fixtures e checagens de upgrade que exigem migração entre etapas, na mesma transação revertida. Entrega real do alerta e operação do cron não são comprovadas pelos testes de interface.
 
 ## Revisão de curso (issue 47)
 
@@ -356,7 +364,7 @@ Critérios a evidenciar na versão final:
 
 Regressões adicionais: [layout do cartão](../codigo-base/tests/e2e/dashboard-review-layout.spec.ts) compara a geometria da trilha/carrossel com e sem o modificador do cartão e verifica ausência de scroll desktop/sobreposição. [Limpeza de notificações](../codigo-base/tests/e2e/notifications-cleanup.spec.ts) cobre remoção individual/lidas, persistência, falha/retry e aviso novo preservado. O harness SQL verifica períodos sobrepostos e exclusão própria/alheia sem alterar prêmio ou reenviar; a jornada real de aviso reproduz duas simulações, remoção individual, limpeza em lote e histórico após excluir.
 
-**Verificação local em 2026-11-16:** contrato revisão 4, diff 9 sobre `3d22c6a`, branch `issue/47-revisao-esporadica`. Lint, tipos, 32 testes Vitest, tipos dos testes, build, 94 E2E simulados, `test:db` (issues 42 e 47) e quatro jornadas reais passaram com exit 0. Os ensaios incluem corridas reais, bloco de rollout extraído da migração versionada, opt-out, falha de aviso, prêmio único, rollback e acesso por outra conta. A regressão autenticada comprova que conclusões exclusivamente de sala não autorizam revisão normal/bonificada. O cron local registrou 13 execuções `succeeded`; isso não comprova operação no destino remoto. A instalação limpa e a aplicação incremental até 0044 foram registradas na etapa anterior; nesta correção foi aplicada incrementalmente a 0045, sem reset. Evidências e revisões independentes estão no [registro de verificação](testes-issue-47.md). CI, Preview, migração remota, revisão humana e deploy não foram executados ou aprovados por esses resultados.
+**Verificação local em 2026-11-16:** contrato revisão 4, diff 9 sobre `3d22c6a`, branch `issue/47-revisao-esporadica`. Lint, tipos, 32 testes Vitest, tipos dos testes, build, 94 E2E simulados, `test:db` (issues 42 e 47) e quatro jornadas reais passaram com exit 0. Os ensaios incluem corridas reais, bloco de rollout extraído da migração versionada, opt-out, falha de aviso, prêmio único, rollback e acesso por outra conta. A regressão autenticada comprova que conclusões exclusivamente de sala não autorizam revisão normal/bonificada. O cron local registrou 13 execuções `succeeded`; isso não comprova operação no destino remoto. A instalação limpa e a aplicação incremental até 0044 foram registradas na etapa anterior; nesta correção foi aplicada incrementalmente a 0045, sem reset. CI, Preview, migração remota, revisão humana e deploy não foram executados ou aprovados por esses resultados.
 
 Execute pipeline, gate SQL e jornadas em série conforme a coordenação: `build`/E2E/live compartilham `dist/`; SQL/live compartilham o banco. Não rode dois ensaios concorrentes sobre o mesmo alvo. Ao acrescentar testes de revisão, confira as fixtures do Dashboard/Notificações/Configurações que agora recebem RPCs adicionais.
 

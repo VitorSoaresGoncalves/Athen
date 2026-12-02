@@ -6,7 +6,7 @@
 
 Na etapa documental r1, a análise encontrou adaptações móveis diferentes entre páginas: algumas transformavam a navegação lateral em barra superior, enquanto outras ainda reservavam 230px para uma sidebar fixa. Também registrou divergência de largura, clipping em conteúdo e um painel de caderno que podia ultrapassar a tela. A entrega r1 produziu um guia para orientar implementações futuras; não corrigiu esses comportamentos nem declarou a aplicação responsiva ou homologada.
 
-O [guia de responsividade](../../responsividade.md) criado em r1 distingue observações do código, diretrizes locais e exemplos ilustrativos; mapeia os achados R1–R8 para ações e evidências futuras. Ele complementa, não substitui, o [guia de estilos](../../estilo-padrao.md). A [análise da issue 53](../../analise-responsividade-issue-53.md) continua sendo a fonte do inventário, medições e limites do diagnóstico.
+O [guia de responsividade](../../responsividade.md) criado em r1 distingue observações do código, diretrizes locais e exemplos ilustrativos; mapeia os achados R1–R8 para ações e evidências futuras. Ele complementa, não substitui, o [guia de estilos](../../estilo-padrao.md). O relatório separado da análise da issue 53 foi removido na limpeza documental; este registro preserva o contexto histórico da entrega.
 
 ## Conceitos ligados à implementação
 

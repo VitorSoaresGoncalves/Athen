@@ -1,6 +1,6 @@
 # Guia de responsividade
 
-Referência de implementação e próximos incrementos, preparada em 23/11/2026 a partir da [análise da issue 53](analise-responsividade-issue-53.md) e de fontes primárias consultadas nessa data. Diagnóstico conferido na base `1b371689ba81b20fc9c4aa34b808fa5dbb3ab976`, branch `issue/53-responsividade`.
+Referência de implementação e próximos incrementos, preparada em 23/11/2026 a partir do diagnóstico da issue 53 e de fontes primárias consultadas nessa data. O relatório separado do diagnóstico foi removido na limpeza documental. A conferência original usou a base `1b371689ba81b20fc9c4aa34b808fa5dbb3ab976`, branch `issue/53-responsividade`.
 
 **Implementação não equivale a homologação.** A análise preserva os achados históricos R1–R8. O primeiro incremento abaixo altera a casca e a listagem/adição de Salas; o restante deste guia orienta os recortes ainda pendentes. Evidências executadas e limites ficam em [Testes](testes.md), sem declarar a issue inteira resolvida.
 
@@ -52,7 +52,7 @@ Amigos reutiliza `Modal` para o perfil próprio, sem nova integração com `Prof
 
 **Incremento 3 — Criar Curso:** `/criar-curso` agora permite encolher campos/grids, quebrar cabeçalhos/ações e empilhar pares de associação até1000px; até760px reduz recuos aninhados para os quatro editores. O main é único (o da casca). Estado, validações e payloads não mudam. O recorte não adapta outras páginas; geometria e fluxos da versão final dependem do gate específico descrito em [Testes](testes.md).
 
-1. Leia a [análise](analise-responsividade-issue-53.md), identifique o achado e confirme o código atual: esta base pode ter mudado.
+1. Leia os achados deste guia, identifique o recorte da tarefa e confirme o código atual: a base do diagnóstico pode ter mudado.
 2. Identifique a família visual no [guia de estilos](estilo-padrao.md). Ele permanece responsável por identidade, cores, fontes e variantes; este guia complementa sua composição responsiva, não o substitui.
 3. Antes de alterar o layout compartilhado, levante todos os consumidores e overlays na [arquitetura](arquitetura.md) e no código. Determine quem reserva espaço, quem rola e quem posiciona cada controle.
 4. Selecione as diretrizes das seções 3–8 e os casos da matriz da seção 9. Registre exceções e estados antes de implementar.
