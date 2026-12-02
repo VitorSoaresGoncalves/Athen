@@ -12,12 +12,12 @@ interface GamificationSectionProps {
 
 export default function GamificationSection({ learner, leaderXp, isMine, loading }: GamificationSectionProps) {
   return (
-    <section className="relative px-6 md:px-16 py-24 flex flex-col lg:flex-row items-center gap-16 overflow-hidden">
+    <section id="gamificacao" className="scroll-mt-24 relative px-6 md:px-16 py-24 flex flex-col lg:flex-row items-center gap-16 overflow-hidden">
       <img
         src={logoGhost}
         alt=""
         aria-hidden="true"
-        className="absolute pointer-events-none select-none"
+        className="absolute max-w-none object-contain pointer-events-none select-none"
         style={{ width: 420, height: 420, top: "50%", left: "50%", transform: "translate(-50%, -50%)", opacity: 0.07 }}
       />
       <div className="flex-1">

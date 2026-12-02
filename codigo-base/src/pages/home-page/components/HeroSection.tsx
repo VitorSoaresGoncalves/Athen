@@ -1,6 +1,4 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ROUTES, logoColor, logoGhost, type HomeStats } from "../data";
+import { logoColor, logoGhost, type HomeStats } from "../data";
 
 interface HeroSectionProps {
   stats: HomeStats | null;
@@ -11,18 +9,11 @@ interface HeroSectionProps {
 const formatNumber = (value: number) => value.toLocaleString("pt-BR");
 
 export default function HeroSection({ stats, loading, loggedIn }: HeroSectionProps) {
-  const navigate = useNavigate();
-  const [email, setEmail] = useState("");
-
   const placeholder = loading ? "…" : "—";
   const statItems = [
     { label: "Alunos cadastrados", value: stats ? formatNumber(stats.students) : placeholder },
     { label: "Cursos publicados", value: stats ? formatNumber(stats.courses) : placeholder },
     { label: "Categorias", value: stats ? formatNumber(stats.categories) : placeholder },
-    {
-      label: "Avaliação média",
-      value: stats?.avgRating != null ? `${stats.avgRating.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} / 5` : placeholder,
-    },
   ];
 
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -34,7 +25,7 @@ export default function HeroSection({ stats, loading, loggedIn }: HeroSectionPro
         src={logoGhost}
         alt=""
         aria-hidden="true"
-        className="absolute z-0 pointer-events-none select-none"
+        className="absolute z-0 max-w-none object-contain pointer-events-none select-none"
         style={{ width: 640, height: 640, top: -80, right: -120, opacity: 0.18 }}
       />
       {/* decorative blobs */}
@@ -77,50 +68,15 @@ export default function HeroSection({ stats, loading, loggedIn }: HeroSectionPro
         Na Athen, a comunidade cria os cursos — e você aprende ganhando XP, medalhas e subindo de nível. Educação de verdade, do jeito que você merece.
       </p>
 
-      <div className="flex flex-col sm:flex-row items-center gap-4 mb-14">
-        {loggedIn ? (
-          <button
-            onClick={() => scrollTo("cursos")}
-            className="text-sm font-semibold px-6 py-3 rounded-full transition-transform hover:scale-105"
-            style={{ background: "#FFCC00", color: "#54318C", fontFamily: "var(--font-ui)" }}
-          >
-            Ver cursos em destaque
-          </button>
-        ) : (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              navigate(ROUTES.register, { state: { email: email.trim() } });
-            }}
-            className="flex items-center gap-2 rounded-full overflow-hidden pl-5 pr-2 py-2"
-            style={{ background: "#1A0F35", border: "1px solid rgba(164,134,213,0.3)" }}
-          >
-            <input
-              type="email"
-              placeholder="Seu e-mail"
-              aria-label="Seu e-mail"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="bg-transparent outline-none text-sm w-48"
-              style={{ fontFamily: "var(--font-ui)", color: "#F4EEFF" }}
-            />
-            <button
-              type="submit"
-              className="text-sm font-semibold px-5 py-2 rounded-full transition-transform hover:scale-105"
-              style={{ background: "#FFCC00", color: "#54318C", fontFamily: "var(--font-ui)" }}
-            >
-              Criar conta
-            </button>
-          </form>
-        )}
+      {loggedIn && (
         <button
-          onClick={() => scrollTo("como-funciona")}
-          className="text-sm flex items-center gap-2 transition-opacity hover:opacity-75"
-          style={{ color: "#A486D5", fontFamily: "var(--font-ui)" }}
+          onClick={() => scrollTo("cursos")}
+          className="text-sm font-semibold px-6 py-3 rounded-full mb-14 transition-transform hover:scale-105"
+          style={{ background: "#FFCC00", color: "#54318C", fontFamily: "var(--font-ui)" }}
         >
-          ▶ Ver como funciona
+          Ver cursos em destaque
         </button>
-      </div>
+      )}
 
       {/* stats row */}
       <div className="flex flex-wrap justify-center gap-8">

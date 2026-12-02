@@ -88,7 +88,7 @@ export default function InfoPageLayout({ title, intro, updatedAt, children }: In
       className="min-h-svh w-full overflow-x-clip flex flex-col [overflow-wrap:anywhere]"
       style={{ fontFamily: "var(--font-body)", background: "#0E0820", color: "#F4EEFF" }}
     >
-      <Header me={me.profile} loggedIn={me.loggedIn} sessionReady={me.ready} onSignOut={() => void me.signOut()} />
+      <Header loggedIn={me.loggedIn} sessionReady={me.ready} />
 
       <main className="flex-1">
         <div style={{ background: "radial-gradient(ellipse 70% 100% at 15% 0%, rgba(84,49,140,0.55), transparent 70%)" }}>
