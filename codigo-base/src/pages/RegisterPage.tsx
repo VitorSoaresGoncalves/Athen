@@ -73,11 +73,11 @@ export function RegisterPage() {
 
   if (registered) {
     return (
-      <main className="flex min-h-svh items-center justify-center bg-[#141322] px-4 font-body text-[#f4eeff]">
+      <main className="flex min-h-svh items-center justify-center bg-[#141322] px-4 py-10 font-body text-[#f4eeff]">
         <div className="w-full max-w-[400px] rounded-2xl border border-[#a486d5]/25 bg-[#1d1a31] p-8 text-center shadow-2xl shadow-black/40">
           <p className="font-display text-[32px] tracking-[5px] text-gold">ATHEN</p>
           <h1 className="mt-3 font-display text-2xl text-[#f4eeff]">Cadastro</h1>
-          <p className="mt-4 text-sm text-[#d8c9f2]">{message}</p>
+          <p className="mt-4 text-sm text-[#d8c9f2] [overflow-wrap:anywhere]">{message}</p>
           <Link
             to="/login-page"
             className="mt-6 inline-block w-full rounded-lg bg-gold px-4 py-2.5 text-sm font-bold text-[#211029] transition hover:bg-gold-light"
@@ -175,7 +175,7 @@ export function RegisterPage() {
             />
           </div>
 
-          {message && <p className="mb-4 text-center text-sm text-[#d8c9f2]">{message}</p>}
+          {message && <p className="mb-4 text-center text-sm text-[#d8c9f2] [overflow-wrap:anywhere]">{message}</p>}
 
           <button
             type="submit"

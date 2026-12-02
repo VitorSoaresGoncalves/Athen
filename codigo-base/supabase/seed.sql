@@ -100,7 +100,7 @@ insert into public.courses (id, creator_id, title, slug, description, category, 
   ('00000000-0000-4000-c000-00000000000a', '00000000-0000-4000-a000-000000000002',
    'Lógica de Programação', 'logica-de-programacao',
    'Fundamentos de lógica, algoritmos e resolução de problemas.',
-   'Tecnologia', '{"programação","lógica"}', 'published', 'public')
+   'Tecnologia', '{programacao,logica}', 'published', 'public')
 on conflict (id) do nothing;
 
 insert into public.modules (id, course_id, title, description, icon, color, position) values
@@ -132,7 +132,7 @@ insert into public.courses (id, creator_id, title, slug, description, category, 
   ('00000000-0000-4000-c000-00000000000b', '00000000-0000-4000-a000-000000000003',
    'Inglês para Conversação', 'ingles-para-conversacao',
    'Pratique inglês do dia a dia com diálogos e vocabulário.',
-   'Idiomas', '{"inglês","conversação"}', 'published', 'public')
+   'Idiomas', '{ingles}', 'published', 'public')
 on conflict (id) do nothing;
 
 insert into public.modules (id, course_id, title, description, icon, color, position) values
@@ -158,7 +158,7 @@ insert into public.courses (id, creator_id, title, slug, description, category, 
   ('00000000-0000-4000-c000-00000000000c', '00000000-0000-4000-a000-000000000004',
    'Matemática Essencial', 'matematica-essencial',
    'Revisão dos conceitos essenciais de matemática.',
-   'Matemática', '{"matemática"}', 'published', 'public')
+   'Matemática', '{matematica}', 'published', 'public')
 on conflict (id) do nothing;
 
 insert into public.modules (id, course_id, title, description, icon, color, position) values
@@ -182,7 +182,7 @@ insert into public.courses (id, creator_id, title, slug, description, category, 
   ('00000000-0000-4000-c000-00000000000d', '00000000-0000-4000-a000-000000000005',
    'História da Arte', 'historia-da-arte',
    'Um passeio pelos grandes movimentos artísticos.',
-   'Humanidades', '{"arte","história"}', 'published', 'public')
+   'Humanidades', '{artes,historia}', 'published', 'public')
 on conflict (id) do nothing;
 
 insert into public.modules (id, course_id, title, description, icon, color, position) values

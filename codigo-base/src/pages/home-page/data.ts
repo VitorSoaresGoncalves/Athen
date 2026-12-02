@@ -4,12 +4,11 @@
 export const logoColor = "/Athen.png";
 export const logoGhost = "/Athen_ghost.png";
 
-// Ajuste aqui se as rotas do seu app forem diferentes.
+// Destinos registrados em Hub.tsx.
 export const ROUTES = {
   login: "/login-page",
   register: "/register-page",
   explore: "/catalogo",
-  course: (slug: string) => `/curso/${slug}`,
 };
 
 // ---------------------------------------------------------------------------
@@ -77,9 +76,9 @@ export interface HowItWorksStep {
 
 // Ajuste os destinos conforme as rotas reais do app. Todos exigem login (ver navigation.ts).
 export const NAV_LINKS = [
-  { label: "Explorar", to: ROUTES.explore },
-  { label: "Ranking", to: "/ligas" },
-  { label: "Criar Curso", to: "/criar-curso" },
+  { label: "Dashboard", to: "/dashboard" },
+  { label: "Catálogo", to: ROUTES.explore },
+  { label: "Ligas", to: "/ligas" },
 ];
 
 export const HOW_IT_WORKS: HowItWorksStep[] = [

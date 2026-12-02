@@ -22,6 +22,15 @@ type BuscaUsuario = FunctionReturn<'search_profiles'>[number];
 type Curso = Tables<'courses'>;
 type CatalogoCursoMetricas = FunctionReturn<'catalog_course_feed'>[number];
 type CreateCursoInput = TablesInsert<'courses'>;
+export type EdicaoCursoInput = {
+  titulo: string; slug: string; descricao: string; categoria: string; tags: string[];
+  visibilidade: 'public' | 'private'; status: Enums<'course_status'>;
+  modulos: { id?: string; titulo: string; descricao: string; cor: string;
+    aulas: { id?: string; titulo: string; conteudo: string;
+      questoes: { id?: string; tipo: TipoQuestao; enunciado: string; config: Json; xp: number }[];
+    }[];
+  }[];
+};
 
 type Sala = Tables<'rooms'>;
 type CreateSalaInput = TablesInsert<'rooms'>;
@@ -199,6 +208,14 @@ export const usuarioRepository = {
   }
 };
 
+export const courseTagRepository = {
+  async listar(): Promise<Tables<'course_tags'>[]> {
+    const { data, error } = await supabase.from('course_tags').select('*').order('position').order('name');
+    if (error) throw new Error(`Erro ao carregar tags: ${error.message}`);
+    return data ?? [];
+  },
+};
+
 export const cursoRepository = {
   async listar(): Promise<Curso[]> {
     const { data, error } = await supabase.from('courses').select('*').order('created_at', { ascending: false });
@@ -215,6 +232,18 @@ export const cursoRepository = {
       .order('created_at', { ascending: false });
     if (error) throw new Error(`Erro ao listar cursos publicados: ${error.message}`);
     return data || [];
+  },
+
+  async listarMatriculados(idUsuario: string): Promise<Curso[]> {
+    const { data, error } = await supabase
+      .from('courses')
+      .select('*, enrollments!inner(user_id, status)')
+      .eq('enrollments.user_id', idUsuario)
+      .in('enrollments.status', ['active', 'completed'])
+      .order('created_at', { ascending: false });
+    if (error) throw new Error(`Erro ao listar cursos matriculados: ${error.message}`);
+    // A participação em sala não é matrícula individual. Privados ficam com o criador.
+    return (data || []).filter((curso) => curso.visibility === 'public' || curso.creator_id === idUsuario);
   },
 
   // Métricas por curso publicado para os carrosséis do catálogo (nota ponderada,
@@ -284,6 +313,13 @@ export const cursoRepository = {
     return data;
   },
 
+  async salvarEdicao(id: string, dados: EdicaoCursoInput): Promise<Curso> {
+    const { data, error } = await supabase.rpc('save_course_editor', { p_course_id: id, p_payload: dados });
+    if (error) throw new Error(`Erro ao salvar curso: ${error.message}`);
+    if (!data) throw new Error('O servidor não confirmou o salvamento do curso.');
+    return data;
+  },
+
   // Rascunho pode ser editado por completo; depois de publicado, só aceita novos módulos.
   async publicar(id: string): Promise<Curso> {
     const { data, error } = await supabase.from('courses').update({ status: 'published' }).eq('id', id).select().single();
@@ -305,8 +341,9 @@ export const cursoRepository = {
   },
 
   async deletar(id: string): Promise<void> {
-    const { error } = await supabase.from('courses').delete().eq('id', id);
+    const { data, error } = await supabase.from('courses').delete().eq('id', id).select('id');
     if (error) throw new Error(`Erro ao deletar curso: ${error.message}`);
+    if (!data?.some(curso => curso.id === id)) throw new Error('O curso não foi excluído. Verifique sua permissão e tente novamente.');
   }
 };
 
@@ -421,6 +458,31 @@ export const salaRepository = {
   }
 };
 
+// O editor precisa da árvore inteira: salvar uma resposta truncada removeria
+// conteúdo omitido. Conta exata, ordem estável e IDs únicos validam cada página.
+async function listarTodosParaEdicao<T extends { id: string }>(load: (from: number, to: number) => PromiseLike<{
+  data: T[] | null; count: number | null; error: { message: string } | null;
+}>): Promise<T[]> {
+  const rows: T[] = [];
+  const ids = new Set<string>();
+  let total: number | undefined;
+  do {
+    const { data, count, error } = await load(rows.length, rows.length + 999);
+    if (error) throw new Error(`Não foi possível carregar o conteúdo completo: ${error.message}`);
+    if (count === null || (total !== undefined && total !== count) || (data?.length === 0 && rows.length < count)) {
+      throw new Error('O conteúdo mudou ou não foi carregado por completo. Feche o editor e tente novamente.');
+    }
+    total = count;
+    for (const row of data ?? []) {
+      if (ids.has(row.id)) throw new Error('O conteúdo mudou durante a leitura. Feche o editor e tente novamente.');
+      ids.add(row.id);
+      rows.push(row);
+    }
+    if (rows.length > total || (!data && total > 0)) throw new Error('Não foi possível confirmar a leitura completa do curso.');
+  } while (rows.length < total);
+  return rows;
+}
+
 export const moduloRepository = {
   async listar(): Promise<Modulo[]> {
     const { data, error } = await supabase.from('modules').select('*').order('position', { ascending: true });
@@ -428,7 +490,8 @@ export const moduloRepository = {
     return data || [];
   },
 
-  async listarPorCurso(idCurso: string): Promise<Modulo[]> {
+  async listarPorCurso(idCurso: string, completo = false): Promise<Modulo[]> {
+    if (completo) return listarTodosParaEdicao((from, to) => supabase.from('modules').select('*', { count: 'exact' }).eq('course_id', idCurso).order('position').order('id').range(from, to));
     const { data, error } = await supabase.from('modules').select('*').eq('course_id', idCurso).order('position', { ascending: true });
     if (error) throw new Error(`Erro ao listar módulos do curso: ${error.message}`);
     return data || [];
@@ -465,7 +528,8 @@ export const aulaRepository = {
     return data || [];
   },
 
-  async listarPorModulo(idModulo: string): Promise<Aula[]> {
+  async listarPorModulo(idModulo: string, completo = false): Promise<Aula[]> {
+    if (completo) return listarTodosParaEdicao((from, to) => supabase.from('lessons').select('*', { count: 'exact' }).eq('module_id', idModulo).order('position').order('id').range(from, to));
     const { data, error } = await supabase.from('lessons').select('*').eq('module_id', idModulo).order('position', { ascending: true });
     if (error) throw new Error(`Erro ao listar aulas do módulo: ${error.message}`);
     return data || [];
@@ -502,7 +566,8 @@ export const questaoRepository = {
     return data || [];
   },
 
-  async listarPorAula(idAula: string): Promise<Questao[]> {
+  async listarPorAula(idAula: string, completo = false): Promise<Questao[]> {
+    if (completo) return listarTodosParaEdicao((from, to) => supabase.from('questions').select('*', { count: 'exact' }).eq('lesson_id', idAula).order('position').order('id').range(from, to));
     const { data, error } = await supabase.from('questions').select('*').eq('lesson_id', idAula).order('position', { ascending: true });
     if (error) throw new Error(`Erro ao listar questões da aula: ${error.message}`);
     return data || [];
@@ -756,9 +821,16 @@ export const respostaRepository = {
   }
 };
 
-// completions. As conclusões são gravadas pelo servidor em tentativaRepository.finalizar();
+// completions. As conclusões são gravadas por RPCs oficiais de finalização/aula vazia;
 // o cliente só consulta (não existe permissão de insert).
 export const concluiRepository = {
+  async concluirAulaSemQuestoesNaSala(idAula: string, idSala: string): Promise<void> {
+    const { error } = await supabase.rpc('complete_empty_room_lesson', {
+      p_lesson_id: idAula, p_room_id: idSala,
+    });
+    if (error) throw new Error(`Erro ao concluir aula sem questões na sala: ${error.message}`);
+  },
+
   async listar(): Promise<Conclui[]> {
     const { data, error } = await supabase.from('completions').select('*').order('completed_at', { ascending: false });
     if (error) throw new Error(`Erro ao listar conclusões: ${error.message}`);

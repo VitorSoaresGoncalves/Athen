@@ -12,10 +12,10 @@
 .course-review-entry__trigger:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }
 .course-review-entry__bonus { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--color-violet); color: var(--color-gold); font-weight: 900; }
 .modal__painel.course-review-dialog { padding: 16px; height: auto; }
-.course-review-dialog > .modal__fechar { align-self: flex-end; flex-shrink: 0; }
-.course-review-dialog .course-review-card { position: static; flex-shrink: 0; width: 100%; max-width: none; max-height: calc(100dvh - 100px); min-height: 0; margin: 0; overflow: hidden; box-shadow: none; }
+.course-review-dialog .course-review-card { position: relative; flex-shrink: 0; width: 100%; max-width: none; max-height: calc(100dvh - 100px); min-height: 0; margin: 0; overflow: hidden; box-shadow: none; }
+.course-review-card > .modal__fechar { position: absolute; top: 16px; right: 16px; }
 .course-review-dialog .course-review-card__body { overflow-y: auto; }
-.course-review-card__heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.course-review-card__heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; padding-right: 44px; }
 .course-review-card h2 { margin: 0; font-size: 19px; }
 .course-review-card p { margin: 6px 0; overflow-wrap: anywhere; }
 .course-review-card__course { color: var(--color-violet-pale); }

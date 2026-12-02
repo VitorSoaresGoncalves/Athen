@@ -25,7 +25,8 @@
 .criar-curso__main {
   @apply relative isolate mx-auto min-h-svh w-full max-w-[920px] px-[56px] pt-[42px] pb-[64px];
 }
-.criar-curso :is(main, div, section, label, input, select, textarea) { min-width: 0; }
+.criar-curso :is(main, div, section, fieldset, label, input, select, textarea) { min-width: 0; }
+.criar-curso fieldset { margin-inline: 0; }
 .criar-curso :is(h1, h2, p, strong, small, label, button) { overflow-wrap: anywhere; }
 .criar-curso__brilho {
   @apply pointer-events-none fixed top-[-200px] right-[-120px] h-[560px] w-[700px];
@@ -196,6 +197,13 @@
   border: 1px solid rgba(194, 69, 90, 0.3);
 }
 .criar-curso__acoes { @apply mt-[24px] flex flex-wrap justify-end gap-[12px]; }
+.criar-curso__fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+.criar-curso__modulo:disabled { opacity: .8; }
+.course-editor-modal { width: min(100% - 24px, 960px); }
+.course-editor-modal__topo { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 16px; border-bottom: 1px solid var(--color-line); }
+.course-editor-modal .criar-curso, .course-editor-modal .criar-curso__main { min-height: 0; }
+.course-editor-modal .criar-curso__main { padding: 24px; }
+.course-editor-modal .criar-curso__brilho { display: none; }
 
 /* ---------- Responsivo ---------- */
 @media (max-width: 1000px) {

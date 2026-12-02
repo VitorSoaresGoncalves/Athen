@@ -63,10 +63,11 @@ async function expectNotebookContained(page: import('@playwright/test').Page) {
   return geometry
 }
 
-test('edição, foco e conteúdo sobrevivem a resize, giro e Ajustar à tela', async ({ page, platform }) => {
+test('preserva rascunho e foco ao redimensionar sem controles de geometria', async ({ page, platform }, testInfo) => {
   seedNotebook(platform)
   await page.setViewportSize({ width: 390, height: 844 })
   const dialog = await openNotebook(page)
+  await page.screenshot({ path: testInfo.outputPath('notebook-mobile.png'), animations: 'disabled' })
   const editor = dialog.getByPlaceholder('Escreva suas anotações aqui...')
   const title = dialog.getByRole('textbox', { name: 'Título da página' })
   await title.fill('Rascunho persistente')
@@ -83,7 +84,7 @@ test('edição, foco e conteúdo sobrevivem a resize, giro e Ajustar à tela', a
   }
   expect(platform.calls.slice(callsBeforeResize).filter(call => ['notebooks', 'notebook_pages'].includes(call.path))).toEqual([])
 
-  await dialog.getByRole('button', { name: 'Ajustar à tela', exact: true }).click()
+  await expect(dialog.getByRole('button', { name: /Ajustar/ })).toHaveCount(0)
   await expectNotebookContained(page)
   await expect(editor).toHaveValue('Texto editado antes do resize e que não pode ser perdido.')
   expect(platform.calls.filter(call => ['notebooks', 'notebook_pages'].includes(call.path) && call.method !== 'GET')).toEqual([])
@@ -96,33 +97,25 @@ test('edição, foco e conteúdo sobrevivem a resize, giro e Ajustar à tela', a
     .toHaveValue('Texto editado antes do resize e que não pode ser perdido.')
 })
 
-test('ajuste geométrico por teclado rejeita dados inválidos e confina retângulo em viewport mínima', async ({ page, platform }) => {
+test('editor ocupa a janela e salvar continua acessível em altura curta', async ({ page, platform }) => {
   seedNotebook(platform)
-  await page.setViewportSize({ width: 320, height: 201 })
+  await page.setViewportSize({ width: 1440, height: 900 })
   const dialog = await openNotebook(page)
+  const editor = dialog.getByPlaceholder('Escreva suas anotações aqui...')
+  const before = await editor.boundingBox()
+  const handle = dialog.locator('.course-notebook__resize--s')
+  const box = await handle.boundingBox()
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + 160)
+  await page.mouse.up()
+  expect((await editor.boundingBox())!.height).toBeGreaterThan(before!.height + 100)
+  await page.setViewportSize({ width: 320, height: 201 })
   await expectNotebookContained(page)
-  await dialog.getByRole('button', { name: 'Ajustar janela', exact: true }).click()
-
-  const width = dialog.getByRole('spinbutton', { name: 'Largura' })
-  const apply = dialog.getByRole('button', { name: 'Aplicar', exact: true })
-  await width.fill('0')
-  await apply.click()
-  await expect(dialog.getByRole('alert')).toBeVisible()
-  await expectNotebookContained(page)
-  await width.fill('')
-  await apply.click()
-  await expect(dialog.getByRole('alert')).toBeVisible()
-  await dialog.getByRole('spinbutton', { name: 'Altura' }).fill('-1')
-  await apply.click()
-  await expect(dialog.getByRole('alert')).toBeVisible()
-  expect(platform.calls.filter(call => ['notebooks', 'notebook_pages'].includes(call.path) && call.method !== 'GET')).toEqual([])
-
-  await width.fill('240')
-  await dialog.getByRole('spinbutton', { name: 'Altura' }).fill('200')
-  await apply.click()
-  const geometry = await expectNotebookContained(page)
-  expect(geometry.rightEdge - geometry.left).toBeLessThanOrEqual(320)
-  expect(geometry.bottomEdge - geometry.top).toBeLessThanOrEqual(201)
+  await editor.fill('Texto em altura curta')
+  await dialog.getByRole('button', { name: 'Salvar', exact: true }).click()
+  await expect(editor).toHaveValue('Texto em altura curta')
+  expect(platform.calls.filter(call => call.path === 'notebook_pages' && call.method === 'PATCH')).toHaveLength(1)
 })
 
 test('falha ao salvar não limpa nem descarta rascunho e bloqueia troca encadeada de notebook', async ({ page, platform }) => {
@@ -134,14 +127,15 @@ test('falha ao salvar não limpa nem descarta rascunho e bloqueia troca encadead
   const dialog = await openNotebook(page)
   const editor = dialog.getByPlaceholder('Escreva suas anotações aqui...')
   await editor.fill('Rascunho não deve desaparecer.')
-  await dialog.getByRole('combobox', { name: 'Selecionar notebook' }).selectOption(secondNotebookId)
+  await dialog.getByRole('button', { name: 'Selecionar notebook' }).click()
+  await dialog.getByRole('option', { name: 'Outro caderno' }).click()
 
   const confirmation = page.getByRole('dialog', { name: 'Alterações não salvas' })
   await expect(confirmation).toBeVisible()
   await confirmation.getByRole('button', { name: 'Salvar', exact: true }).click()
   await expect(dialog.getByRole('alert')).toContainText('A gravação foi recusada.')
   await expect(editor).toHaveValue('Rascunho não deve desaparecer.')
-  await expect(dialog.getByRole('combobox', { name: 'Selecionar notebook' })).toHaveValue(notebookId)
+  await expect(dialog.getByRole('button', { name: 'Selecionar notebook' })).toHaveText('Lógica de Programação')
   expect(platform.calls.filter(call => call.path === 'notebook_pages' && call.method === 'PATCH')).toHaveLength(1)
   expect(platform.calls.filter(call => call.path === 'notebook_pages' && call.method === 'POST')).toHaveLength(0)
 })
@@ -213,8 +207,9 @@ test('estado loading ao trocar caderno mantém diálogo e controles sem perder e
     return { data: platform.tables.notebook_pages.filter(row => row.notebook_id === selectedNotebook) }
   })
   const dialog = await openNotebook(page)
-  const selector = dialog.getByRole('combobox', { name: 'Selecionar notebook' })
-  await selector.selectOption(secondNotebookId)
+  const selector = dialog.getByRole('button', { name: 'Selecionar notebook' })
+  await selector.click()
+  await dialog.getByRole('option', { name: 'Outro caderno' }).click()
   await started
   await expect(selector).toBeDisabled()
   await expect(dialog.getByText('Salvando...', { exact: true })).toBeVisible()
@@ -258,8 +253,9 @@ test('páginas e cadernos numerosos com títulos de 80 caracteres continuam sele
   await lastLongPage.scrollIntoViewIfNeeded()
   await lastLongPage.click()
   await expect(dialog.getByRole('textbox', { name: 'Título da página' })).toHaveValue(longPages.at(-1)!.title)
-  expect(await dialog.getByRole('combobox', { name: 'Selecionar notebook' }).locator('option').count()).toBe(14)
-  await dialog.getByRole('combobox', { name: 'Selecionar notebook' }).selectOption(longNotebooks.at(-1)!.id)
+  await dialog.getByRole('button', { name: 'Selecionar notebook' }).click()
+  await expect(dialog.getByRole('option')).toHaveCount(14)
+  await dialog.getByRole('option', { name: longNotebooks.at(-1)!.title, exact: true }).click()
   await expect(page.getByText('Nenhuma página ainda', { exact: true })).toBeVisible()
   await expect(editor).toHaveCount(0)
 })

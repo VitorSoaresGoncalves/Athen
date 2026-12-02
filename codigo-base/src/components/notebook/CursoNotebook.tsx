@@ -4,6 +4,7 @@ import { ConfirmDialog } from "../dialogbox/ConfirmDialog";
 import { supabase } from "../../lib/supabase";
 import type { Database } from "../../types/database";
 import { clampNotebookRect, type NotebookRect } from "./notebook-geometry";
+import { NotebookPicker } from "./NotebookPicker";
 import "./CursoNotebook.css";
 
 type Curso = Database["public"]["Tables"]["courses"]["Row"];
@@ -54,9 +55,6 @@ export function CursoNotebook({ course }: CourseNotebookProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const pointerCapture = useRef<{ target: HTMLElement; id: number } | null>(null);
-  const [geometryError, setGeometryError] = useState("");
-  const [adjustments, setAdjustments] = useState(false);
-  const [geometryInput, setGeometryInput] = useState({ x: "", y: "", width: "", height: "" });
 
   // Confirmação pendente (substitui o window.confirm). `tone: "danger"` deixa o
   // botão de confirmar vermelho (usado nos apagar). `tertiaryLabel`/
@@ -522,35 +520,12 @@ export function CursoNotebook({ course }: CourseNotebookProps) {
             onPointerDown={startDragging}
           >
             <span id="course-notebook-title" className="sr-only">Notebook do curso</span>
-            <select aria-label="Selecionar notebook" value={notebook.id} onChange={event => trocarNotebook(event.target.value)} disabled={saving}>
-              {notebooksNaLista.map(item => <option key={item.id} value={item.id}>{item.title || "Sem título"}</option>)}
-            </select>
+            <NotebookPicker notebooks={notebooksNaLista} selectedId={notebook.id} disabled={saving}
+              maxHeight={Math.max(40, Math.min(220, rect.height - 70))} onSelect={trocarNotebook} />
             <button ref={closeRef} type="button" onClick={closeNotebook} aria-label="Fechar notebook">×</button>
           </header>
 
           <div className="course-notebook__body">
-          <div className="course-notebook__adjust">
-            <button type="button" onClick={() => centerRect(440, 420)}>Ajustar à tela</button>
-            <button type="button" aria-expanded={adjustments} aria-controls="course-notebook-geometry" onClick={() => {
-              setGeometryInput({ x: String(rect.x), y: String(rect.y), width: String(rect.width), height: String(rect.height) });
-              setAdjustments(!adjustments);
-            }}>Ajustar janela</button>
-            <form id="course-notebook-geometry" hidden={!adjustments} onSubmit={event => {
-              event.preventDefault();
-              const next = { x: Number(geometryInput.x), y: Number(geometryInput.y), width: Number(geometryInput.width), height: Number(geometryInput.height) };
-              if (Object.values(geometryInput).some(value => !value.trim()) || Object.values(next).some(value => !Number.isFinite(value)) || next.width <= 0 || next.height <= 0) {
-                setGeometryError("Preencha posições e dimensões válidas; largura e altura devem ser positivas.");
-                return;
-              }
-              setGeometryError("");
-              applyRect(next);
-            }}>
-              {([["x", "X"], ["y", "Y"], ["width", "Largura"], ["height", "Altura"]] as const).map(([key, label]) =>
-                <label key={key}>{label}<input type="number" step="any" value={geometryInput[key]} onChange={event => setGeometryInput(current => ({ ...current, [key]: event.target.value }))} /></label>)}
-              <button type="submit">Aplicar</button>
-              {geometryError && <p role="alert">{geometryError}</p>}
-            </form>
-          </div>
           <div className="course-notebook__pages">
             <div className="course-notebook__tabs" aria-label="Páginas">
               {sortPages(pages).map((page) => (

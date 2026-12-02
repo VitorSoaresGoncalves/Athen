@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { lockBodyScroll } from "../../lib/body-scroll-lock";
 import {
   dominioRepository,
+  concluiRepository,
   questaoRepository,
   respostaRepository,
   tentativaRepository,
@@ -396,12 +398,11 @@ export function LessonModal(props: LessonModalProps) {
       }
     }
 
-    const overflowAnterior = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlockScroll = lockBodyScroll();
     document.addEventListener("keydown", aoTeclar);
 
     return () => {
-      document.body.style.overflow = overflowAnterior;
+      unlockScroll();
       document.removeEventListener("keydown", aoTeclar);
       if (gatilho instanceof HTMLElement && gatilho.isConnected) gatilho.focus();
     };
@@ -548,11 +549,12 @@ export function LessonModal(props: LessonModalProps) {
 
   // A RPC valida acesso e ausência de questões e persiste a conclusão sem XP.
   async function concluirSemQuestoes() {
-    if (!aula || props.modo === "revisao" || ocupado || !questoesCarregadas || questoes.length > 0 || salaId) return;
+    if (!aula || props.modo === "revisao" || ocupado || !questoesCarregadas || questoes.length > 0) return;
     setOcupado(true);
     setErro("");
     try {
-      await dominioRepository.concluirAulaSemQuestoes(aula.id);
+      if (salaId) await concluiRepository.concluirAulaSemQuestoesNaSala(aula.id, salaId);
+      else await dominioRepository.concluirAulaSemQuestoes(aula.id);
       setConcluidaSemQuestoes(true);
       setFase("resultado");
       props.onConcluida(aula.id);
@@ -745,7 +747,7 @@ export function LessonModal(props: LessonModalProps) {
 
               {questoes.length > 0
                 ? <p className="lesson-modal__resumo">{questoes.length} {questoes.length === 1 ? "questão" : "questões"} · até {xpTotal} XP</p>
-                : <p className="lesson-modal__resumo">{!questoesCarregadas ? "Não foi possível carregar as atividades." : salaId ? "Esta aula não tem atividades. A conclusão sem questões está disponível no contexto de curso." : "Esta aula não tem atividades. Você pode marcá-la como concluída (sem XP)."}</p>}
+                : <p className="lesson-modal__resumo">{!questoesCarregadas ? "Não foi possível carregar as atividades." : "Esta aula não tem atividades. Você pode marcá-la como concluída (sem XP)."}</p>}
             </>
           )}
 
@@ -835,7 +837,7 @@ export function LessonModal(props: LessonModalProps) {
               <button
                 className="lesson-modal__botao-primario"
                 type="button"
-                disabled={ocupado || !questoesCarregadas || (questoes.length === 0 && Boolean(salaId))}
+                disabled={ocupado || !questoesCarregadas}
                 onClick={() => void (questoes.length === 0 ? concluirSemQuestoes() : comecar())}
               >
                 {ocupado ? "Processando..." : questoes.length === 0 ? "Marcar como concluída" : jaConcluida ? "Refazer atividade" : "Começar atividade"}

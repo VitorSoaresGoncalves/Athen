@@ -96,8 +96,8 @@ export function CourseReviewCard({ courseId, courseTitle, refreshKey, triggerRef
         {bonus && !entryError && <span className="course-review-entry__bonus" role="img" aria-label="Bônus de XP de revisão ativo">!</span>}
       </button>
       {open && createPortal(<Modal ariaLabel="Revisão do curso" largura="estreito" className="course-review-dialog" onFechar={() => setOpen(false)}>
-      <ModalFechar variante="cabecalho" rotulo="Fechar cartão de revisão" onFechar={() => setOpen(false)}>×</ModalFechar>
         <aside className="course-review-card" aria-label="Revisão do curso" aria-busy={loading}>
+          <ModalFechar variante="cabecalho" rotulo="Fechar cartão de revisão" onFechar={() => setOpen(false)}>×</ModalFechar>
           <div className="course-review-card__heading">
             <h2>Revisão do curso</h2>
             {(entryError || historyError) && <button type="button" className="course-review-card__refresh" aria-label="Atualizar revisão" disabled={loading} onClick={() => setReload(value => value + 1)}>↻</button>}

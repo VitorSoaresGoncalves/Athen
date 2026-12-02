@@ -240,7 +240,7 @@ export function SidebarLeft() {
         const media = window.matchMedia(MOBILE_QUERY);
         function mudar(event: MediaQueryListEvent) {
             const foco = document.activeElement;
-            if (perfilRef.current?.contains(foco)) focoPendente.current = 'conta';
+            if (perfilRef.current?.contains(foco)) focoPendente.current = event.matches ? 'toggle' : 'conta';
             else if (event.matches && grupoRef.current?.contains(foco)) focoPendente.current = 'toggle';
             else if (!event.matches && foco === toggleRef.current) focoPendente.current = 'destino';
 
@@ -426,22 +426,6 @@ export function SidebarLeft() {
                     )}
                 </NavLink>
                 
-                {estreito && (
-                    <div ref={perfilRef} className="sidebarL__avatar-wrap">
-                        <button
-                            ref={contaRef}
-                            type="button"
-                            className="sidebarL__avatar"
-                            aria-controls={contaId}
-                            aria-expanded={menuAberto}
-                            aria-label="Abrir opções de conta"
-                            onClick={() => setMenuAberto((aberto) => !aberto)}
-                        >
-                            {avatarInterno}
-                        </button>
-                        {menuConta}
-                    </div>
-                )}
 
                 {estreito && <button
                     ref={toggleRef}
@@ -450,7 +434,10 @@ export function SidebarLeft() {
                     aria-label={expandido ? 'Recolher navegação' : 'Abrir navegação'}
                     aria-expanded={expandido}
                     aria-controls={grupoId}
-                    onClick={() => setExpandido((aberto) => !aberto)}
+                    onClick={() => {
+                        if (expandido) setMenuAberto(false);
+                        setExpandido((aberto) => !aberto);
+                    }}
                 ><span aria-hidden="true">{expandido ? '✕' : '☰'}</span></button>}
                 </div>
             </section>
@@ -487,6 +474,23 @@ export function SidebarLeft() {
                         </a>
                     );
                 })}
+                {estreito && (
+                    <div ref={perfilRef} className="sidebarL__avatar-wrap">
+                        <button
+                            ref={contaRef}
+                            type="button"
+                            className="sidebarL__avatar"
+                            aria-controls={contaId}
+                            aria-expanded={menuAberto}
+                            aria-label="Abrir opções de conta"
+                            onClick={() => setMenuAberto((aberto) => !aberto)}
+                        >
+                            {avatarInterno}
+                        </button>
+                        {menuConta}
+                    </div>
+                )}
+
             </nav>
 
             {/* Botão de perfil no rodapé: avatar, nome/usuário e streak na mesma

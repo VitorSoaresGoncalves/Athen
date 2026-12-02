@@ -1,5 +1,171 @@
 # Testes e validações
 
+## Expectativas E2E do PR #79 — 01/12/2026
+
+O [CI 123](https://github.com/VitorSoaresGoncalves/Athen/actions/runs/46777391755) passou em qualidade, integração SQL e jornada real, mas teve **189 E2E aprovados e dois reprovados**, repetidos nas duas retentativas. Os dois casos reproduziram localmente: `course-editor.spec.ts` ainda procurava o texto vazio com ponto final, que virou um título sem ponto no gerenciador; `course-review.spec.ts` esperava um único botão no cartão após recuperação, embora fechar tenha sido movido para dentro dele.
+
+A correção altera somente as expectativas: o primeiro verifica o título pelo papel/nome no diálogo correto e a ausência de ações de editar; o segundo verifica revisão habilitada, fechar visível e remoção da ação de atualizar após recuperação. As verificações de confirmação, rascunho preservado, erro e retry continuam. Passaram os **dois E2E focais sem retentativas**, lint, **80 Vitest em 14 arquivos**, tipos dos testes e build/tipos da aplicação. Não houve alteração de produto/banco nem inspeção de screenshots. O pipeline remoto completo é executado novamente pelo push no PR; o aviso conhecido de bundle acima de 500 kB permanece.
+
+## Páginas complementares — 01/12/2026
+
+A primeira execução focal reproduziu seis falhas: topo de login/cadastro inacessível, texto de erro extenso cortado e últimos links do índice legal fora da janela baixa. A regra global de `height: 100%` em `HomePage.css` comprimia os filhos flex do `#root`; foi removida em favor da altura natural/mínima existente. Formulários receberam margens verticais e quebra de mensagens, e o índice legal passou a ter altura limitada/rolagem própria no desktop.
+
+[complementary-pages-layout.spec.ts](../codigo-base/tests/e2e/complementary-pages-layout.spec.ts) cobre login, cadastro, 401, 403, 404 com caminho extenso, 500, manutenção, Sobre, Ajuda, Termos e Privacidade em **320×480, 844×390, 1024×360 e 1280×720**. Mede texto e caixas para detectar corte horizontal, alcance de títulos/controles/rodapé e recorte por ancestrais; também verifica rolagem real com a roda do mouse, menu móvel aberto, respostas da Ajuda expandidas, busca sem resultado e mensagens extensas de autenticação. A confirmação do cadastro é exercitada após resize para **320×201**.
+
+Passaram lint, **80 Vitest em 14 arquivos**, tipos dos testes e build (inclui tipos da aplicação). A rodada com o novo arquivo e as regressões de landing/Dashboard passou **25 E2E Chromium**; após acrescentar a roda do mouse e a confirmação em altura mínima, lint/tipos e os **nove cenários complementares** passaram novamente. O Dashboard conservou a ausência de rolagem vertical prevista no seu contrato. `git diff --check` passou; permanece o aviso conhecido de bundle acima de 500 kB.
+
+Verificação focada em estrutura e geometria, sem inspeção de screenshots, conforme preferência do usuário. HTTP simulado não acessa banco real; não houve alteração de autenticação/persistência, ensaio SQL, suíte E2E completa, outros navegadores, dispositivos físicos ou teclado virtual. A estética final aguarda conferência manual. Contrato atualizado em [Responsividade](responsividade.md#páginas-complementares--01122026).
+
+## Sidebar estável ao abrir a conta — 01/12/2026
+
+O teste focal reproduziu a rolagem extra em 1280×650: sidebar externa de **260px**, card de 232×126px e área rolável aumentando de **650 para 788px** ao abrir as opções. Nesse Chromium com barra sobreposta, a largura do card não mudou; o consumo de largura pela barra nativa em outros navegadores é uma explicação compatível com o relato, sem validação nesses navegadores. A causa confirmada foi a entrada do menu no fluxo. Agora ele se sobrepõe acima do card no desktop; a rolagem necessária por altura curta recebe barra fina com a paleta da página.
+
+Passaram os **dois cenários geométricos** de [sidebar-profile-layout.spec.ts](../codigo-base/tests/e2e/sidebar-profile-layout.spec.ts), em 1280×650 e 1280×500: largura de 260px, card e largura útil estáveis, altura rolável sem aumento, opções alcançáveis e Escape com retorno de foco. Passaram também lint, **80 Vitest**, tipos dos testes e o build executado pelo servidor do teste focal. Não houve matriz visual, inspeção de screenshots ou testes em outros navegadores. Fixtures HTTP locais não acessam o banco real. Alterações preservadas localmente, sem commit/push.
+
+## Fechar dentro do cartão de revisão — 01/12/2026
+
+O botão de fechar do popup de revisão do Dashboard foi movido para o próprio cartão interno, no canto superior direito, com espaço reservado no cabeçalho. A estrutura mantém esse botão como primeiro controle para o foco inicial e conserva a ação de fechamento existente. Passaram lint, **80 Vitest**, tipos dos testes, build e conferência do diff. A inspeção foi de estrutura/código; navegador/E2E e aparência final ficam para conferência manual, conforme preferência do usuário. Alteração local, sem commit/push.
+
+## Publicação remota de cursos privados e tutorial (0054–0057) — 01/12/2026
+
+Solicitação explícita de push das migrações locais. O projeto vinculado `testeAthen` corresponde à API configurada no cliente. A leitura inicial confirmou histórico até `0053`, ausência das cinco funções novas, 145 perfis, zero contas sem perfil, três matrículas no tutorial e uma matrícula ausente para criador privado. O dry-run listou somente `0054–0057`.
+
+As quatro fontes foram executadas no remoto dentro de transação com rollback, sem contas ou conteúdo fictícios. O ensaio criou as **143 matrículas previstas** (142 no tutorial e uma de criador privado), preservando integralmente os 145 perfis/XP, os cursos, as 26 matrículas anteriores e as políticas preexistentes. Verificações compararam corpos normalizados por hash das cinco funções, `SECURITY DEFINER`/invoker, `search_path`, ACLs, cinco triggers e quatro políticas de leitura. O ensaio passou e foi revertido antes do push definitivo.
+
+`supabase db push --linked --skip-vault --yes` aplicou `0054`, `0055`, `0056` e `0057`, sem seeds ou roles extras. A leitura pós-aplicação confirmou versão **0057**, **169 matrículas totais**, **145 no tutorial**, zero perfis sem matrícula no tutorial e zero criadores privados sem matrícula. As definições/permissões conferem com as fontes; o dry-run final retornou **Remote database is up to date**. Todos esses comandos concluíram com saída zero.
+
+Os gates de cliente e SQL local da etapa anterior continuam registrados abaixo; não foram repetidos testes visuais/navegador nesta publicação. Código e documentação permanecem locais, sem commit/push Git. Scripts de ensaio e conferência estão em `.scratch/catalogo-incrementos/remote/`, fora dos clones.
+
+## Notebook, iniciais e matrícula no tutorial — parte 2, 01/12/2026
+
+Alterações locais na mesma branch, preservando a parte 1 e sem commit/push. O título do notebook abre `NotebookPicker`, uma lista desenhada com a paleta de papel. Catálogo, detalhe e seletor de cursos do Dashboard usam `IconeCurso`, com a inicial do título. A leitura de metadados do remoto identificou **Primeiros Passos no Athen** como tutorial canônico; não houve escrita de matrículas nem aplicação de migrações no remoto.
+
+As migrações `0056–0057` foram aplicadas somente ao Supabase descartável local. `test:tutorial-enrollment` verifica cadastro por `auth.users` e matrícula legível, curso ausente, rascunho/privado, homônimo com outro ID, inserção/publicação tardia, renomeação, permissões e recusa do ID reservado para cliente comum. O upgrade executa a fonte real da `0056` sobre fixtures legadas, comparando matrículas e perfis completos antes/depois, com rollback. Duas corridas entre conexões reais observam a espera pelo advisory lock, com cadastro antes e depois da publicação; conferem matrícula única e removem as fixtures próprias. Se houver tutorial preexistente no banco local, somente essas corridas adicionais são puladas para preservá-lo; nesta execução ambas passaram.
+
+Passaram lint, **80 Vitest em 14 arquivos**, tipos dos testes, build (inclui tipos da aplicação), compilação estrita separada do harness TypeScript e `test:db` completo. A pilha local foi encerrada com backup e volumes preservados. O seletor tem cobertura de setas/Home/End, seleção por Enter, Tab/clique externo, Escape da lista inclusive após Shift+Tab, retorno de foco e cancelar/descartar/falha de salvar conservando rascunho. Os seletores de E2E foram adaptados à nova lista; não houve execução de navegador/E2E ou inspeção visual, conforme preferência do usuário. A aparência final aguarda conferência manual; o aviso conhecido de bundle acima de 500 kB permanece.
+
+## Gerenciador e acesso a cursos privados — parte 1, 01/12/2026
+
+Na mesma branch `issue/auditoria-pendencias-interface`, sem commit/push, o gerenciador recebeu cabeçalho, lista rolável, cartões e rodapé alinhados ao Catálogo. A listagem combina publicados públicos e matrículas individuais; privados próprios aparecem somente em **Meus cursos**. A matrícula automática do criador e a leitura pelo educador/membros ativos da sala foram ensaiadas apenas no banco local descartável, com as migrações `0054–0055`. O remoto permanece sem este incremento.
+
+O teste focal do Catálogo falhou antes da correção por não encontrar o card privado em **Meus cursos**, mesmo com matrícula ativa; passou após ajustar a consulta. O harness SQL novo falhou antes da migração (`P0004`, asserção de matrícula do criador) e passou depois. O gate inclui criação autenticada, rascunho, mudança para privado, preservação de matrícula, recusa de matrícula por terceiro, leitura do conteúdo na sala sem matrícula individual/edição, retirada de leitura ao remover membro/desvincular curso e exclusão em cascata. O ensaio de upgrade executa a fonte real da `0054` em transação revertida, sobre fixtures legadas sem trigger, preservando matrículas concluídas/abandonadas, datas e progresso.
+
+Passaram lint, **77 Vitest em 14 arquivos**, tipos dos testes, build (inclui tipos da aplicação) e `test:db` completo, com concorrência real. A pilha local foi encerrada com backup e volumes preservados. Permanece o aviso conhecido de bundle acima de 500 kB. Não houve rodada de navegador/E2E ou inspeção visual, conforme preferência do usuário; aparência final fica para conferência manual. Notebook, iniciais dos cursos e matrícula automática no tutorial pertencem à parte 2 e ainda não foram alterados nesta etapa.
+
+## Recuperação remota do XP antigo — 01/12/2026
+
+Pedido explícito do usuário após o push de `0051–0053`. A definição/permissões das funções foram conferidas novamente antes da execução. O dry-run da RPC oficial `reconcile_room_xp_isolation(true,null)` avaliou 11 tentativas: oito sem diferença e três com crédito positivo, totalizando **14 XP**, dois participantes e duas salas. As três tentativas tinham histórico anterior em outro contexto. Não houve registro marcado para revisão manual.
+
+`reconcile_room_xp_isolation(false,null)` foi executada em transação, com locks de usuário, exigindo correspondência exata entre o plano conferido e os ajustes aplicados. Asserções conferiram respostas/tentativas, preservação de créditos anteriores, delta do saldo por participante/sala, ledger e preservação de XP global/nível. Uma segunda execução dentro da transação aplicou zero ajustes; então ocorreu o commit.
+
+A leitura independente pós-commit confirmou **três eventos de ajuste / 14 XP**, zero diferenças positivas restantes e zero pendências manuais. Métricas do educador: **LP-2026/2 = 10 XP, 100% de progresso, 100% de acerto de primeira**; **Turma de Lógica 2025 = 4 XP, 14,29% de progresso, 100% de acerto de primeira**. Os dois saldos eram zero antes da recuperação. Não houve escrita direta de créditos fora da função, fixtures remotas, alteração de código/schema ou testes visuais nesta manutenção. Plano, script atômico e resultados agregados estão em `.scratch/room-xp/recovery/` (local, fora dos clones).
+
+## Publicação remota do isolamento de XP (0051–0053) — 01/12/2026
+
+Após autorização do usuário para o push, o remoto confirmou histórico em `0050` e pendência de `0051–0052`. O primeiro ensaio com rollback apontou que `finalize_attempt` já tinha execução pública herdada antes dessas migrações. A [0053](../codigo-base/supabase/migrations/0053_finalize_attempt_permissions.sql) restringe a finalização a autenticados e servidor; a nova asserção C0 falhou antes da aplicação local (`anon pode finalizar tentativa`) e o `test:db` completo passou depois, incluindo **14 casos SQL C0–C13** e concorrência real. A pilha local foi encerrada com backup e volumes preservados.
+
+O ensaio remoto das três fontes com rollback passou. O push aplicou somente `0051`, `0052` e `0053`, sem seeds ou roles extras. A conferência posterior validou os corpos das duas funções por hash normalizado contra as migrações, `SECURITY DEFINER`, execução de finalização para `authenticated/service_role` e recusa para `anon`, além da recusa de reconciliação para `anon/authenticated`. O histórico final mostrou `0053` com as três migrações, e o dry-run final retornou `upToDate: true`, sem pendências. Todos os comandos dessa aplicação final concluíram com saída zero.
+
+Houve respostas temporárias `502` na API de gerenciamento durante a preparação; as operações foram repetidas e concluídas. O primeiro ensaio abortado não aplicou alterações. Não houve harness com fixtures ou reconciliação de saldos antigos no remoto, nem testes visuais nesta publicação. Scripts de ensaio e conferência ficam em `.scratch/room-xp/remote-0052/`, fora dos clones. Os testes de cliente/build da rodada local anterior continuam registrados abaixo; esta mudança adicional foi somente de permissões SQL.
+
+## Correção da reconciliação de XP (0052) — 01/12/2026
+
+A [0052](../codigo-base/supabase/migrations/0052_room_xp_reconciliation_guards.sql) encerra os dois bloqueadores da verificação abaixo. Foi aplicada somente ao banco local descartável `athen-issue47` com `supabase migration up --local`, preservando os dados e a migração `0051` original. Não houve aplicação nem reconciliação no remoto nesta rodada.
+
+O teste novo C9 falhou antes da correção com `delta negativo alterou respostas`. Após a migração, `test:xp-context` passou os **13 cenários SQL C1–C13** e a corrida entre duas conexões reais. A corrida confirmou **10 XP** em respostas, tentativa, saldo e ledger, com um único evento de ajuste. Os ensaios independentes que antes falharam também passaram: o recálculo menor preserva os valores, e chamadas simultâneas não duplicam o saldo. Há cobertura de ajuste misto sem reduzir créditos já pagos, alteração posterior do valor de questão sem novo pagamento, dry-run positivo sem escrita e rollback integral após falha provocada no crédito.
+
+O `test:db` completo passou, incluindo revisões/temporadas, leituras, aulas vazias e concorrência de cursos/editor, além da suíte de contexto ampliada. Passaram também lint, **75 Vitest**, tipos da aplicação e dos testes e build; o aviso de bundle acima de 500 kB permanece. Os tipos foram regenerados pelo CLI a partir do schema local `0001–0052`, em UTF-8 sem BOM. O harness TypeScript de contexto foi conferido separadamente, pois não está incluído no tsconfig dos componentes. Após o ajuste final das fixtures para registrar os créditos originais no ledger, a suíte focal foi repetida e passou novamente.
+
+Os cenários SQL usam rollback. A corrida cria fixtures exclusivas persistidas entre conexões e as limpa em `finally`, verificando ausência de usuários, cursos, salas, tentativas e eventos remanescentes. Não houve rodada de navegador nem testes visuais, conforme preferência do usuário. Scripts diagnósticos complementares ficam em `.scratch/room-xp/`, fora dos clones.
+
+## Verificação independente da 0051 — 01/12/2026
+
+**Resultado antes da 0052:** o harness `npm run test:xp-context` foi repetido no banco local descartável `athen-issue47`, versão `0051`, e passou nos oito cenários existentes. Isso confirmou o isolamento para novas atividades, incluindo curso→sala, sala→curso, salas distintas, repetição, ordinal e replay. Naquele snapshot, a recuperação do XP antigo apresentou dois bloqueadores reproduzidos em ensaios adicionais:
+
+- **Concorrência na reconciliação:** duas conexões reconciliaram a mesma tentativa legada de 10 XP. O saldo interno recebeu **20 XP**, enquanto tentativa e ledger registraram **10 XP**. A chave idempotente evita duplicar o evento, mas não impede somar o delta novamente no saldo; o cursor usa o estado anterior sem serialização/releitura adequada.
+- **Diferença negativa:** após reduzir os valores atuais das questões da fixture de 4/6 para 2/3, a reconciliação alterou `answers.xp_earned` para somar **5 XP**, preservando `attempts.xp_earned` em **10 XP**. As respostas são atualizadas antes de decidir que o delta negativo deve ser preservado, e o ramo posterior não desfaz essa escrita.
+
+Os dois ensaios constam de `.scratch/room-xp/verify-local-reconciliation.mjs` (local, fora dos clones) e encerraram com saída 1 pelas falhas esperadas. O ensaio de diferença negativa usou rollback; o de concorrência criou fixtures exclusivas com IDs aleatórios e as removeu em `finally`, conferindo zero usuários restantes. Não foram alteradas fontes da aplicação/migração nem o banco remoto nesta verificação. A aprovação anterior dos oito casos não cobre essas condições; a reconciliação precisa dessas correções antes de ser considerada pronta. A pilha local iniciada para a conferência foi encerrada com backup e volumes preservados.
+
+## Isolamento de XP por contexto (migração 0051) — verificações executadas
+
+Branch `issue/auditoria-pendencias-interface`. A migração [0051](../codigo-base/supabase/migrations/0051_attempt_context_isolation.sql) corrige a interferência entre o histórico de XP do curso individual e das salas em `finalize_attempt` e acrescenta `reconcile_room_xp_isolation`. O harness dedicado fica em [`testes-isolamento-xp-contexto`](../codigo-base/supabase/testes-isolamento-xp-contexto/) e entra no `test:db` pelo script `test:xp-context`.
+
+**Ambientes alterados:** apenas o **banco local descartável** (`127.0.0.1:55322`, projeto `athen-issue47`), recriado por `db reset` e parado ao fim (`supabase stop`, dados preservados no volume). O remoto `testeAthen` **não** foi alterado: permanece em `0050`, sem a `0051`. A reconciliação (`reconcile_room_xp_isolation`) só foi executada dentro do harness local, em transação revertida; **não** rodou no remoto.
+
+**Verificações executadas (local, com saída zero):**
+
+```bash
+# na pasta codigo-base/, Supabase local de pé
+npx supabase db reset           # aplicou 0001–0051 limpo, sem erro
+npm run test:xp-context         # harness novo: PASS
+npm run test:db                 # suíte SQL completa: todos PASS
+```
+
+- `db reset` aplicou as 51 migrações em sequência, incluindo a `0051`, sem erro — confirma a validade sintática/estrutural da migração sobre o schema completo.
+- `test:xp-context` (harness dedicado) passou os oito cenários: curso→sala, sala→curso, sala A→sala B, repetição na mesma sala, erros por contexto no ordinal, replay sem duplicação, aula vazia com zero XP e reconciliação idempotente. O caso C1 confirma a correção do bug: acerto no curso rende 10 XP global e a sala rende 10 XP interno independentes (antes: zero).
+- `test:db` completo passou sem regressão: issue-42 (XP/ledger/anti-regrind/finalização em sala), issue-47 (revisão de curso + concorrência real 0044), leituras (issue-56/catálogo), aulas-vazias-sala (incluindo concorrência), cursos/tags e concorrência editor×finalize.
+
+**Correção encontrada durante a validação:** a primeira execução do harness falhou com `column reference "room_id" is ambiguous (42702)` no `UPDATE public.room_members` dentro de `reconcile_room_xp_isolation` — a coluna de saída `room_id` da `returns table` colidia com a coluna da tabela. Corrigido qualificando o UPDATE com alias (`update public.room_members rm ... where rm.room_id = ...`); o reset e o harness foram reexecutados e passaram.
+
+O harness abre uma transação e faz `rollback` ao fim; nada persiste. O runner recusa qualquer alvo que não seja `127.0.0.1:55322/postgres`. **Não** rodar o harness contra o remoto.
+
+**Aplicação ao remoto (pendente, autorização do usuário):** `0051` é aditiva (redefine `finalize_attempt` e cria `reconcile_room_xp_isolation`). Aplicar com `supabase db push` após ensaio em transação com rollback. A reconciliação do XP perdido é uma etapa separada e manual: rodar primeiro `select * from public.reconcile_room_xp_isolation(true, <sala>)` (dry-run) para inspecionar os deltas, e só então `reconcile_room_xp_isolation(false, <sala>)` para aplicar.
+
+## Aplicação remota de cursos, salas e tags — 01/12/2026
+
+Após autorização explícita do usuário, o dry-run mostrou somente `0048_empty_room_lessons.sql`, `0049_predefined_course_tags.sql` e `0050_course_editor.sql`. Um ensaio em transação com rollback passou no remoto, conferindo as oito funções, permissões, RLS, consistência de conclusões e conversão de tags. As mesmas fontes foram aplicadas com `supabase db push --linked --skip-vault --yes`, sem seeds ou roles extras. A consulta posterior confirmou versão `0050`, 34 tags, oito cursos convertidos e corpos das funções iguais às migrações.
+
+O diagnóstico da API passou de `404/PGRST202` para `401/42501` em duas chamadas anônimas, confirmando resolução da função e recusa sem autenticação. Um ensaio SQL com papel `authenticated` e claims de participante ativo concluiu uma aula vazia em uma sala existente: uma tentativa/conclusão, replay idempotente, zero XP de aprendizagem e matrícula individual preservada. A transação foi revertida integralmente; nenhum efeito do teste ficou gravado. Não houve teste visual nem jornada de navegador; os testes locais anteriores não foram repetidos nesta aplicação sem mudanças das fontes. Consulte a [referência de banco](banco-de-dados/documentacao-bd.md).
+
+O dry-run final passou com `upToDate: true` e lista vazia de migrações pendentes. Todos os comandos da aplicação, consultas e ensaios concluíram com saída zero.
+
+## Diagnóstico da conclusão vazia em sala — 01/12/2026
+
+No diagnóstico anterior à aplicação descrita acima, foi reproduzido diretamente na API configurada o erro `404/PGRST202`: `Could not find the function public.complete_empty_room_lesson(p_lesson_id, p_room_id) in the schema cache`. O ensaio sem sessão de estudante e com UUIDs fictícios repetiu a falha quatro vezes. A API corresponde ao projeto vinculado; a leitura do histórico apontou `0048–0050` pendentes, e consulta ao catálogo confirmou ausência da função e de `completions.room_id`. O frontend e a definição SQL usam a mesma assinatura. A causa era a migração `0048` ainda não aplicada. Detalhes na [referência de banco](banco-de-dados/documentacao-bd.md).
+
+Não houve clique no navegador, teste visual, alteração de código da aplicação ou escrita de dados nesse diagnóstico. Os ensaios locais anteriores continuam restritos ao banco descartável e não representam homologação do schema remoto. Scripts de diagnóstico ficam em `.scratch/empty-room-rpc/` e não acompanham clones.
+
+## Detalhe de curso no Catálogo — 01/12/2026
+
+O popup foi extraído para `components/catalogo/CursoModal.tsx`, com CSS próprio, mantendo a moldura compartilhada de Salas e o ícone do card. A conferência estrutural comparou os estados, efeitos e funções de ação com a versão anterior: não houve alteração dessa lógica, além dos IDs acessíveis de título/comentário. Os seis casos de [Catalogo.test.tsx](../codigo-base/tests/components/Catalogo.test.tsx) cobrem matrícula/navegação, edição, acordeão/aula/revisão individual, progresso, envio/atualização/remoção da avaliação, erro e seções acessíveis.
+
+Passaram lint, tipos da aplicação (`tsc -b` no build), **75 Vitest**, test:check e build. O aviso de bundle acima de 500 kB permanece. Por solicitação do usuário, a validação deste incremento priorizou código e componentes: não houve rodada de navegador, screenshots ou E2E; aparência, contraste e disposição final ficam para sua conferência manual. Não houve mudança de persistência ou autorização.
+
+## Header público e ícone do seletor — 01/12/2026
+
+O header apresenta **Dashboard, Catálogo e Ligas**, sem link de criação de curso, com navegação centralizada no eixo do hero. O SVG do seletor no Dashboard fica centralizado nos dois eixos do alvo de 52px. Passaram lint, typecheck, **70 Vitest**, test:check, build e **25 E2E focais** de landing/revisão/correções visuais, com saída zero e sem retries. A repetição final concluiu a validação interrompida pelo pedido de pausa; o preview temporário foi encerrado após todas as asserções para liberar o runner no Windows.
+
+As verificações de navegação cobrem visitante/autenticado, ordem dos destinos e ausência de Criar curso. A geometria compara o centro dos links com o título em 768/1024/1440px, incluindo nome longo da conta; o menu móvel foi exercitado em 390px. O centro do SVG é comparado ao botão nas sete viewports de `visual-corrections.spec.ts`. Capturas inspecionadas: [landing desktop](evidencias-header-seletor/landing-desktop.png), [menu móvel](evidencias-header-seletor/landing-mobile.png) e [seletor móvel](evidencias-header-seletor/seletor-mobile.png).
+
+A execução completa anterior teve **178/180** aprovados; duas fixtures de revisão expiraram em 01/12 às 12h UTC. `course-review.spec.ts` agora fixa o relógio em 20/11/2026, mantendo timers reais e os casos expirados no passado. Os 14 cenários desse arquivo passaram na rodada focal posterior, junto dos 11 de landing/correções visuais. Essa manutenção afeta somente os testes. Logs e resumo final: `.scratch/header-seletor/e2e-final/` (local, fora dos clones).
+
+SQL/live não foram repetidos neste ajuste de UI, sem alteração de persistência ou autorização. Fixtures HTTP não comprovam banco remoto, outros navegadores ou aparelhos físicos; nenhum deploy foi realizado. O aviso de bundle acima de 500 kB permanece.
+
+## Cursos, salas e tags — 01/12/2026
+
+Na branch `issue/auditoria-pendencias-interface`, base `3255948`, passaram lint, typecheck, **70 Vitest em 13 arquivos**, test:check, build, **180 E2E Chromium** e **cinco jornadas reais locais**, todos com saída zero na versão final. O pipeline **test:db** completo também passou: regressões de temporadas/revisão/leituras, aulas vazias em salas, edição/tags e concorrência entre conexões. Os tipos foram gerados do schema local `0001–0050`. O aviso de bundle acima de 500 kB permanece.
+
+A rodada final simulada usou `npm run test:e2e -- --workers=1 --reporter=list --output=../.scratch/cursos-salas-tags/e2e-final-serial`, sem falhas, skips ou retries. Uma rodada anterior com dois workers teve `net::ERR_NO_BUFFER_SPACE` antes de carregar uma página; o caso isolado passou e a rodada serial integral encerrou o gate. A configuração versionada de workers foi preservada. Os previews temporários foram encerrados após as asserções quando o runner ficou aguardando no Windows.
+
+`npm run test:e2e:live` passou com Auth, PostgREST e PostgreSQL reais do projeto local descartável `athen-issue47`, API 55321/DB 55322. A nova jornada verifica edição/publicação com IDs preservados, tags, adição de módulo/aula, conclusão vazia na sala, reload, zero XP de aprendizagem, ausência de matrícula individual e exclusão/cascatas. A trilha avança automaticamente para o próximo módulo após concluir; o teste seleciona o módulo original para verificar seus 100%, além de conferir 50% na sala com uma de duas aulas concluídas. As quatro jornadas existentes de estudo/revisão também passaram. A nova fixture e as de revisão são limpas; `local-study` mantém sua conta/atividade de diagnóstico conforme o contrato anterior.
+
+Os novos harnesses SQL cobrem upgrade com rollback, autorização, replay, duas salas, missões/XP, persistência atômica e fronteira de publicação. Duas chamadas de conclusão simultâneas geram uma única tentativa/conclusão. Editor e estudo usam ordem consistente de locks: editor×aula vazia concluem; exclusão×finalize retorna `40001` sem deadlock nem efeitos parciais. A revisão independente também encontrou e encerrou o risco de truncamento pela API: o editor pagina a árvore inteira, com contagem exata e ordem estável; seis regressões verificam 1001 itens nos três níveis e falhas de leitura. Outra regressão reproduziu e corrigiu a rolagem bloqueada ao fechar duas camadas simultâneas.
+
+Foram inspecionadas capturas do editor com erro recuperável em [390×844](evidencias-cursos-salas-tags/editor-mobile.png) e [1440×900](evidencias-cursos-salas-tags/editor-desktop.png), além do [seletor em 390×844](evidencias-cursos-salas-tags/seletor-mobile.png). Não se observou sobreposição indevida nos controles alterados; o corpo do editor rola para alcançar campos e ações. Logs e artefatos complementares ficam em `.scratch/cursos-salas-tags/`, fora dos clones. O Supabase de ensaio foi encerrado com backup, preservando dados/volumes; Docker Desktop foi mantido disponível.
+
+Nenhum bloqueador permaneceu na revisão independente. Banco remoto, CI, PR, deploy, outros navegadores e aparelhos físicos não foram alterados ou homologados nesta rodada. Migrações `0048–0050` precisam acompanhar a publicação do frontend no destino. Consulte o [registro didático](aprendizado/issues/solicitacao-cursos-salas-tags.md).
+
+## Auditoria de interface — 30/11/2026
+
+Na branch `issue/auditoria-pendencias-interface`, base `3255948`, passaram lint, typecheck, **53 Vitest**, test:check, build e **173 E2E Chromium** (exit 0, sem retries). A execução completa inclui rotas da landing, atualização de XP em Ligas, conta móvel após Cadernos e notebook sem ajustes manuais. Depois de ampliar as asserções e capturas da landing, passaram novamente test:check e os **8 E2E da landing**; nenhum arquivo de produto mudou depois da suíte completa. O build mantém o aviso de bundle acima de 500 kB.
+
+Os testes da landing verificam nomes e destinos Catálogo/Ligas/Criar curso em 390/1440px, visitante/autenticado, CTA final, Ver catálogo no celular, rodapé público e rolagem local. Notebook verifica rascunho, resize, crescimento do editor, salvar em 320×201 e falha de persistência. Sidebar verifica foco, Escape, ocultação/recolhimento e breakpoint. Um teste de revisão tinha fixture vencida em 27/11; agora fixa `Date.now` na data da fixture e restaura o relógio após cada caso, mantendo timers reais.
+
+Capturas inspecionadas: notebook 390×844, conta do Dashboard 390×844 e landing 390×900/1440×900, sem sobreposição indevida observada nos controles alterados. Os artefatos locais ficam em `.scratch/auditoria-pendencias-interface/evidencias/` e `landing-results/`; não acompanham clones. Revisão independente estática de produto e referências técnicas sem bloqueadores. Os dois previews temporários foram encerrados após as asserções para liberar o runner no Windows; ambos retornaram exit 0.
+
+Fixtures HTTP comprovam somente o contrato do cliente. Edição de cursos e aulas vazias em salas foram auditadas e organizadas, permanecendo sem implementação no fluxo principal. Tags aguardam definição de catálogo. Login e notificações não receberam mudanças. SQL/live, outros navegadores, aparelhos físicos, CI, PR e deploy não foram executados nesta rodada. Consulte o [registro didático](aprendizado/issues/solicitacao-auditoria-interface.md).
+
 ## Correção dos atalhos do Dashboard — PR #72
 
 Os dois novos casos de `dashboard-review-layout.spec.ts` reproduziram o recorte do notebook em 568×320 com navegação expandida: a borda inferior chegava a 341px, tanto com curso concluído quanto em andamento. A correção adapta os intervalos da pilha à altura útil e, em paisagem curta, usa uma linha de atalhos para preservar também as setas do carrossel. Sem revisão, notebook ocupa o segundo lugar.
@@ -69,7 +235,7 @@ O [Husky](../codigo-base/.husky/pre-commit) executa somente lint-staged/ESLint n
 
 ## Interface determinística
 
-O pipeline SQL `test:db` também encerra com `npm run test:read-models`: o runner em [testes-leituras](../codigo-base/supabase/testes-leituras/run-harness.ts) executa o harness da issue 56 e o catálogo da 0047, em série e com rollback. Recusa alvo diferente de `127.0.0.1:55322/postgres`; exige o banco local descartável com `0001–0047`. Não imprime credenciais. Esse gate também participa do job de integração que já chama `test:db`.
+O pipeline SQL `test:db` inclui `npm run test:read-models`: o runner em [testes-leituras](../codigo-base/supabase/testes-leituras/run-harness.ts) executa o harness da issue 56 e o catálogo da 0047, em série e com rollback. Recusa alvo diferente de `127.0.0.1:55322/postgres`; usa o banco local descartável com as migrações atuais. Não imprime credenciais. Esse gate também participa do job de integração que já chama `test:db`.
 
 As fixtures HTTP incluem `catalog_course_feed` com DTOs controlados, sem recalcular o algoritmo SQL. O E2E do catálogo usa o painel de filtros atual e confere retorno de foco por Escape; o da landing verifica “Ver todos” até `/catalogo` autenticado. A nova descrição do ranking distingue notas publicadas sem corte temporal e matrículas dos últimos sete dias.
 
@@ -134,7 +300,7 @@ npm run test:db
 npm run test:e2e:live
 ```
 
-`test:db` executa **`test:issue42 && test:issue47 && test:read-models`**, em série e interrompendo em falha. O [runner da issue 42](../codigo-base/supabase/testes-issue-42/run-harness.ts) executa `harness.sql`, `live-standings.sql`, `missions.sql` e `review-fixes.sql`. Habilita asserções PL/pgSQL, limita conexão/query e reverte os ensaios. O quarto script recebe a transação pelo runner. Há limpeza temporária de tabelas em alguns ensaios: rollback não elimina bloqueios/interferência durante a execução; mantenha o alvo isolado.
+`test:db` executa **`test:issue42 && test:issue47 && test:read-models && test:empty-room && test:course-editor && test:xp-context && test:tutorial-enrollment`**, em série e interrompendo em falha. O [runner da issue 42](../codigo-base/supabase/testes-issue-42/run-harness.ts) executa `harness.sql`, `live-standings.sql`, `missions.sql` e `review-fixes.sql`. Habilita asserções PL/pgSQL, limita conexão/query e reverte os ensaios. O quarto script recebe a transação pelo runner. Há limpeza temporária de tabelas em alguns ensaios: rollback não elimina bloqueios/interferência durante a execução; mantenha o alvo isolado.
 
 A [jornada real](../codigo-base/tests/live/local-study.spec.ts) usa [configuração própria](../codigo-base/playwright.live.config.ts), preview em 4175 e URL/chave da pilha **local**, obtidas sem imprimir segredos por `supabase status -o json`. Recusa API não loopback. Cadastra uma conta aleatória, faz login, matricula-se no curso do seed, responde uma aula, verifica XP/progresso após reload, lê missões e sai. Não usa interceptação HTTP ou sessão fictícia. Não gera traces de credenciais; mantém screenshots de falha. Sem backend local, falha explicitamente na preparação.
 

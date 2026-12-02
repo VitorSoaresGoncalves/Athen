@@ -260,14 +260,14 @@ begin
   select v_user, l.id, 'course', null
     from public.lessons l join public.modules m on m.id = l.module_id
    where m.course_id = '00000000-0000-4000-c000-00000000000a'
-  on conflict (user_id, lesson_id, context) do update
+  on conflict (user_id, lesson_id, context, room_id) do update
     set completed_at = excluded.completed_at;
 
   insert into public.completions(user_id, lesson_id, context, attempt_id)
   select v_user, l.id, 'course', null
     from public.lessons l join public.modules m on m.id = l.module_id
    where m.course_id = '00000000-0000-4000-c000-00000000000d'
-  on conflict (user_id, lesson_id, context) do update
+  on conflict (user_id, lesson_id, context, room_id) do update
     set completed_at = excluded.completed_at;
 
   update public.course_review_schedules
@@ -660,7 +660,7 @@ begin
   insert into public.completions(user_id,lesson_id,context)
     select u,l.id,'room' from public.lessons l join public.modules m on m.id=l.module_id
       where m.course_id=c
-    on conflict (user_id,lesson_id,context) do nothing;
+    on conflict (user_id,lesson_id,context,room_id) do nothing;
   update public.enrollments set status='completed',progress=100 where user_id=u and course_id=c;
   insert into public.course_review_occurrences(
     user_id,period_index,due_at,expires_at,selection_state,course_id,
@@ -701,7 +701,7 @@ insert into public.completions(user_id,lesson_id,context)
   select '00000000-0000-4000-a000-000000000004',l.id,'course'
     from public.lessons l join public.modules m on m.id=l.module_id
     where m.course_id='00000000-0000-4000-c000-00000000000a'
-  on conflict (user_id,lesson_id,context) do nothing;
+  on conflict (user_id,lesson_id,context,room_id) do nothing;
 set local role authenticated;
 do $issue47_room_restored$
 declare s record; o uuid;

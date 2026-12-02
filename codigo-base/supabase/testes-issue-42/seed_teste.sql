@@ -143,7 +143,7 @@ begin
     ('00000000-0000-4000-a000-000000000004', '00000000-0000-4000-e000-00000000a102', 'course', v_quando),
     ('00000000-0000-4000-a000-000000000005', '00000000-0000-4000-e000-00000000a103', 'course', v_quando),
     ('00000000-0000-4000-a000-000000000006', '00000000-0000-4000-e000-00000000b101', 'course', v_quando)
-  on conflict (user_id, lesson_id, context) do update set completed_at = excluded.completed_at;
+  on conflict (user_id,lesson_id,context,room_id) do update set completed_at = excluded.completed_at;
 end $$;
 
 select 'seed_teste da issue 42 aplicado' as status,

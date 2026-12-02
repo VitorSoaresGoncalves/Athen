@@ -1,0 +1,25 @@
+.notebook-picker { position: relative; flex: 1; min-width: 0; align-self: stretch; }
+.course-notebook .notebook-picker__trigger {
+  display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 36px; padding: 6px 10px; background: #fff3c2; color: #493a25;
+  border-color: #c29b55; text-align: left;
+}
+.notebook-picker__trigger > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.notebook-picker__trigger > svg { flex-shrink: 0; }
+.course-notebook .notebook-picker__trigger:hover:not(:disabled) { background: #fff8dc; }
+.notebook-picker__list {
+  position: absolute; z-index: 2; left: 0; right: 0; top: calc(100% + 6px);
+  margin: 0; padding: 5px; overflow-y: auto; overscroll-behavior: contain; list-style: none;
+  border: 1px solid #b58d45; border-radius: 8px; background: #fff8dc; color: #302719;
+  box-shadow: 0 6px 16px #493a2540; scrollbar-width: thin; scrollbar-color: #b58d45 #fff8dc;
+}
+.course-notebook .notebook-picker__option {
+  display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 44px; padding: 8px 10px; border-color: transparent; background: transparent;
+  color: #493a25; text-align: left; overflow-wrap: anywhere;
+}
+.course-notebook .notebook-picker__option:hover,
+.course-notebook .notebook-picker__option:focus-visible { background: #f7e7b5; }
+.course-notebook .notebook-picker__option[aria-selected="true"] { background: #edcf82; font-weight: 700; }
+.notebook-picker__option > span:first-child { min-width: 0; flex: 1; }
+.notebook-picker__check { flex-shrink: 0; }
