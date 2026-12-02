@@ -52,7 +52,7 @@ Antes de enviar código, execute as [validações locais](testes.md). Para mudan
 | `.tsx` e `.jsx` | PascalCase, como `HomePage.tsx` |
 | CSS associado a uma tela | Mesmo nome-base, como `HomePage.css` |
 | Demais arquivos e pastas novos | kebab-case, sem espaços, acentos ou cedilha |
-| Entradas convencionais de documentação e ferramentas | Preserve nomes esperados, como `README.md`, `AGENTS.md`, `CLAUDE.md`, `KIRO.md` e `GLOSSARY.md` |
+| Entradas convencionais de documentação e ferramentas | Preserve nomes esperados, como `README.md`, `AGENTS.md` e `GLOSSARY.md` |
 
 Use nomes descritivos e concisos. Os caminhos antigos que não seguem o padrão devem ser tratados com atenção às referências; não renomeie arquivos apenas para padronizar em uma tarefa sem esse escopo.
 

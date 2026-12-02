@@ -1,6 +1,6 @@
 # Arquitetura atual
 
-Referência da arquitetura do projeto. O [diagrama atual](diagramas/arquitetura-atual.mmd) apresenta os componentes e suas integrações; versões e imagens anteriores estão identificadas no [índice de diagramas](diagramas/README.md).
+Referência da arquitetura do projeto. O [diagrama atual](diagramas/arquitetura-atual.mmd) apresenta os componentes e suas integrações; versões e imagens anteriores estão identificadas no [índice de diagramas](../README.md#diagramas-e-histórico).
 
 ## Caminho de uma interação
 
@@ -96,6 +96,6 @@ O [workflow de CI](../.github/workflows/ci.yml) executa lint, verificação de t
 
 ## Propostas e divergências conhecidas
 
-A [revisão de arquitetura de 2026-10-23](architecture-review-20261023-182214.html) sugere aprofundamentos dos módulos de leitura de curso, execução de aula e perfil. São propostas, ainda sem decisão ou implementação.
+Uma revisão de arquitetura de 2026-10-23 sugeriu aprofundamentos dos módulos de leitura de curso, execução de aula e perfil. O relatório separado foi removido na limpeza documental; as propostas não constituem decisões aprovadas ou implementação.
 
-A leitura atual interpreta matrícula de forma diferente entre cartão, detalhe e trilha. Não use essa divergência como uma regra nova do produto: confira o fluxo afetado antes de modificá-lo. O relatório registra as evidências para discussão.
+A leitura de matrícula entre cartão, detalhe e trilha deve ser conferida nos respectivos fontes antes de modificar um fluxo. Divergências de implementação não constituem regras novas do produto.

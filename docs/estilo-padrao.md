@@ -131,4 +131,4 @@ No popup do cartão de revisão do Dashboard, fechar fica no canto superior dire
 
 ## Esboços e imagens
 
-Capturas, sketches e vídeos listados no [índice de documentação](README.md) são referências históricas. Confira o código e o comportamento da tela para reproduzir seu estado atual. Mudanças na identidade compartilhada devem manter este guia e os tokens coerentes.
+Capturas, sketches e vídeos listados no [índice de documentação](../README.md#diagramas-e-histórico) são referências históricas. Confira o código e o comportamento da tela para reproduzir seu estado atual. Mudanças na identidade compartilhada devem manter este guia e os tokens coerentes.

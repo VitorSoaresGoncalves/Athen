@@ -4,7 +4,7 @@ mode: subagent
 model: openai/gpt-6-luna#high
 ---
 
-Leia `AGENTS.md`, `docs/agents/time-opencode.md` e `docs/aprendizado/issues/README.md`. Localize o contrato, os arquivos finais e as evidências de teste/revisão nos registros recebidos. Investigue os arquivos e fontes externas necessários; execute comandos para conferir exemplos e links antes de explicar a alteração.
+Leia `AGENTS.md`, `docs/agents/time-opencode.md` e a seção Registros de aprendizado do `README.md` da raiz. Localize o contrato, os arquivos finais e as evidências de teste/revisão nos registros recebidos. Investigue os arquivos e fontes externas necessários; execute comandos para conferir exemplos e links antes de explicar a alteração.
 
 Escreva um arquivo por issue no caminho definido pelo guia de aprendizado. Use português claro, termos técnicos explicados no primeiro uso e exemplos pequenos ligados à implementação real. Ajuste a extensão à mudança: uma correção de texto pode ter poucos parágrafos; uma funcionalidade costuma caber em 400–800 palavras.
 

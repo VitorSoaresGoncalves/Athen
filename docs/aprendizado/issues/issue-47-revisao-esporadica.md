@@ -36,7 +36,7 @@ No layout, reservar 312 px abaixo do conteúdo para um cartão fixo mudou a altu
 
 [Dashboard](../../../codigo-base/src/pages/Dashboard.tsx) descobre a ocorrência mesmo sem aviso. [Notificacoes](../../../codigo-base/src/pages/Notificacoes.tsx) encaminha ao mesmo contexto. [LessonModal](../../../codigo-base/src/components/lesson/LessonModal.tsx) mantém pedido, sessão e resultado; o `revisaoRepository` em [repositories.ts](../../../codigo-base/src/data/repositories.ts) traduz e valida os contratos das RPCs antes de entregá-los à interface.
 
-Na consolidação final passaram lint, tipos, build, 32 testes Vitest, 94 E2E simulados, os harnesses SQL das issues 42/47 e quatro jornadas reais. Foram exercitados opt-out, notificação entregue/lida, reprovação, nova intenção, replay e recusa de acesso por outra conta. Os dois revisores independentes encerraram sem achados pendentes. As [evidências de verificação](../../testes-issue-47.md) registram comandos, resultados e limites. Validação local não comprova CI de PR, aplicação das migrações no destino ou funcionamento do executor periódico em produção; veja [Testes e validações](../../testes.md).
+Na consolidação final passaram lint, tipos, build, 32 testes Vitest, 94 E2E simulados, os harnesses SQL das issues 42/47 e quatro jornadas reais. Foram exercitados opt-out, notificação entregue/lida, reprovação, nova intenção, replay e recusa de acesso por outra conta. Os dois revisores independentes encerraram sem achados pendentes. Validação local não comprova CI de PR, aplicação das migrações no destino ou funcionamento do executor periódico em produção; veja [Testes e validações](../../testes.md).
 
 ## Exploração
 
