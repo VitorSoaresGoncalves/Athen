@@ -79,7 +79,7 @@ body {
   overflow-x: hidden;
 }
 
-/* O #root agora não impõe text-align: center ou larguras fixas que vazam para o CRUD */
+/* Altura natural libera a rolagem das páginas; telas fixas controlam a própria altura. */
 #root {
   min-height: 100svh;
   display: flex;

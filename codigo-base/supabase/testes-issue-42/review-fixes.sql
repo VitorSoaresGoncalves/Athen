@@ -39,7 +39,7 @@ begin
   end if;
   insert into public.completions(user_id, lesson_id, context, completed_at)
   values(v_user, v_lesson, 'course', now())
-  on conflict(user_id, lesson_id, context) do update set completed_at = now();
+  on conflict (user_id,lesson_id,context,room_id) do update set completed_at = now();
 
   perform public.tick_seasons();
   select id into v_current from public.seasons
@@ -54,7 +54,7 @@ begin
   delete from public.season_entries where season_id = v_current and user_id = v_late;
   insert into public.completions(user_id, lesson_id, context, completed_at)
   values(v_late, v_lesson, 'course', now())
-  on conflict(user_id, lesson_id, context) do update set completed_at = now();
+  on conflict (user_id,lesson_id,context,room_id) do update set completed_at = now();
   assert exists(select 1 from public.season_entries
     where season_id = v_current and user_id = v_late and group_id is not null),
     'primeira atividade da semana nao inscreveu o participante';

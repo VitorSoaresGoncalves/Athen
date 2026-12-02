@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { lockBodyScroll } from "../../lib/body-scroll-lock";
 
 // Caixa de confirmação (sim/não) no lugar do window.confirm do navegador.
 // A acessibilidade (Esc, foco, trava de rolagem, clique fora) fica embutida 
@@ -87,13 +88,12 @@ export function ConfirmDialog({
         evento.stopImmediatePropagation();
       }
     }
-    const overflowAnterior = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlockScroll = lockBodyScroll();
     document.addEventListener("keydown", aoTeclar, true);
     cancelarRef.current?.focus();
 
     return () => {
-      document.body.style.overflow = overflowAnterior;
+      unlockScroll();
       document.removeEventListener("keydown", aoTeclar, true);
       if (anterior?.isConnected) anterior.focus();
     };

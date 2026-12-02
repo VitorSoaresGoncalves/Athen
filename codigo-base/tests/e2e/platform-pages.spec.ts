@@ -242,6 +242,7 @@ test('caderno cria página, salva conteúdo e protege alterações não salvas',
 })
 
 test('criação de curso valida dados obrigatórios e salva uma estrutura como rascunho', async ({ page, platform }) => {
+  platform.tables.course_tags = [{ name: 'iniciante', label: 'Iniciante', position: 320 }]
   await page.goto('/criar-curso')
   await page.getByRole('button', { name: 'Publicar', exact: true }).click()
   await expect(page.getByText('Informe o título do curso.', { exact: true })).toBeVisible()
@@ -249,9 +250,10 @@ test('criação de curso valida dados obrigatórios e salva uma estrutura como r
   await page.getByLabel('Título', { exact: true }).fill('Introdução à Lógica')
   await page.getByLabel('Título do módulo', { exact: true }).fill('Módulo inicial')
   await page.getByLabel('Título da aula', { exact: true }).fill('Leitura inicial')
+  await page.getByLabel('Iniciante', { exact: true }).check()
   await page.getByRole('button', { name: 'Salvar rascunho', exact: true }).click()
   await expect(page).toHaveURL('/catalogo')
-  expect(platform.calls.find(call => call.path === 'courses' && call.method === 'POST')?.body).toMatchObject({ title: 'Introdução à Lógica', slug: 'introducao-a-logica', status: 'draft', creator_id: ids.user })
+  expect(platform.calls.find(call => call.path === 'courses' && call.method === 'POST')?.body).toMatchObject({ title: 'Introdução à Lógica', slug: 'introducao-a-logica', status: 'draft', creator_id: ids.user, tags: ['iniciante'] })
   expect(platform.calls.find(call => call.path === 'lessons' && call.method === 'POST')?.body).toMatchObject({ title: 'Leitura inicial' })
 })
 
@@ -261,6 +263,9 @@ test('console CRUD alterna entidades e carrega os registros da sessão', async (
   await expect(page.getByText('Carla Estudante', { exact: true })).toBeVisible()
   await tabs.getByRole('button', { name: 'Cursos', exact: true }).click()
   await expect(page.getByRole('cell', { name: 'Lógica de Programação', exact: true })).toBeVisible()
+  await page.getByLabel('Iniciante', { exact: true }).check()
+  await expect(page.getByLabel('Iniciante', { exact: true })).toBeChecked()
+  await expect(page.getByRole('button', { name: 'Remover tag indisponível zzz', exact: true })).toHaveCount(0)
   await tabs.getByRole('button', { name: 'Aulas', exact: true }).click()
   await expect(page.getByRole('cell', { name: 'Primeira aula', exact: true })).toBeVisible()
   expect(platform.calls.some(call => call.path === 'lessons')).toBe(true)

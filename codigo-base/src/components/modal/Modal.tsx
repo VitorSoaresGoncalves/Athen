@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import "./Modal.css";
+import { lockBodyScroll } from "../../lib/body-scroll-lock";
 
 // ---------------------------------------------------------------------------
 // Casca compartilhada de pop-up (modal)
@@ -98,12 +99,11 @@ export function Modal({
       }
     }
 
-    const overflowAnterior = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlockScroll = lockBodyScroll();
     document.addEventListener("keydown", aoTeclar);
 
     return () => {
-      document.body.style.overflow = overflowAnterior;
+      unlockScroll();
       document.removeEventListener("keydown", aoTeclar);
       // Devolve o foco ao gatilho, se ele ainda estiver na página.
       if (elementoAnterior && document.contains(elementoAnterior)) {

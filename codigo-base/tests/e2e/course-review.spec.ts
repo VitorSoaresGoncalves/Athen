@@ -15,6 +15,11 @@ const sessionId = ids.reviewSession
 const questionId = ids.question
 const expiresAt = '2026-12-01T12:00:00.000Z'
 
+test.beforeEach(async ({ page }) => {
+  // Fixtures vigentes e expiradas mantêm o mesmo significado em qualquer data.
+  await page.clock.setFixedTime(new Date('2026-11-20T12:00:00.000Z'))
+})
+
 const occurrence = (overrides: Record<string, unknown> = {}) => ({
   occurrence_id: occurrenceId,
   period_index: 1,
@@ -404,7 +409,9 @@ test('histórico inválido exibe erro recuperável em vez de mostrar fatos alhei
   await card.getByRole('button', { name: 'Atualizar revisão' }).click()
   await expect(card).toContainText('3/4 acertos · +0 XP')
   await expect(card.getByRole('alert')).toHaveCount(0)
-  await expect(card.getByRole('button')).toHaveCount(1)
+  await expect(card.getByRole('button', { name: 'Atualizar revisão', exact: true })).toHaveCount(0)
+  await expect(card.getByRole('button', { name: 'Revisar curso', exact: true })).toBeEnabled()
+  await expect(card.getByRole('button', { name: 'Fechar cartão de revisão', exact: true })).toBeVisible()
 })
 
 test('bônus descoberto depois do início não converte sessão normal já aberta', async ({ page, platform }) => {

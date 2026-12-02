@@ -6,6 +6,10 @@ Registros didáticos do que foi implementado no Athen. O [educator](../../../.op
 
 Registro disponível: [issue 47 — revisão esporádica de curso](issue-47-revisao-esporadica.md), com explicação de prática/bônus, autoridade do servidor, idempotência e validação.
 
+[Auditoria de interface](solicitacao-auditoria-interface.md): navegação da landing, conta móvel, notebook e organização das pendências de cursos, salas e tags, por solicitação direta em 30/11/2026.
+
+[Cursos, salas e tags](solicitacao-cursos-salas-tags.md): implementação posterior do popup de edição, conclusão de aulas vazias em salas, catálogo de tags e ícone do seletor, retomada em 01/12/2026.
+
 - Uma issue por arquivo: `issue-<numero>-<slug>.md`, com o identificador real.
 - Para solicitação sem issue informada, use `solicitacao-<slug>.md` e declare a origem; não invente um número.
 - Atualize o mesmo arquivo ao corrigir a entrega da issue. Identifique data, base Git e revisão do diff quando ainda não houver commit.

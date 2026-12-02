@@ -85,7 +85,7 @@ export default function InfoPageLayout({ title, intro, updatedAt, children }: In
 
   return (
     <div
-      className="min-h-screen w-full overflow-x-hidden flex flex-col"
+      className="min-h-svh w-full overflow-x-clip flex flex-col [overflow-wrap:anywhere]"
       style={{ fontFamily: "var(--font-body)", background: "#0E0820", color: "#F4EEFF" }}
     >
       <Header me={me.profile} loggedIn={me.loggedIn} sessionReady={me.ready} onSignOut={() => void me.signOut()} />
@@ -128,7 +128,7 @@ export interface LegalSection {
 export function LegalDocument({ sections }: { sections: LegalSection[] }) {
   return (
     <div className="grid gap-10 lg:grid-cols-[230px_minmax(0,1fr)]">
-      <nav aria-label="Neste documento" className="lg:sticky lg:top-24 self-start">
+      <nav aria-label="Neste documento" className="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-2 self-start">
         <p className="mb-3 text-sm font-semibold" style={{ color: MUTED, fontFamily: "var(--font-ui)" }}>
           Neste documento
         </p>

@@ -27,10 +27,10 @@ export default function FeaturedCoursesSection({ courses, loading, error, catego
         ) : (
           <button
             onClick={() => void goTo(ROUTES.explore)}
-            className="text-sm hidden sm:block"
+            className="text-sm shrink-0"
             style={{ color: "#FFCC00", fontFamily: "var(--font-ui)" }}
           >
-            Ver todos →
+            Ver catálogo →
           </button>
         )}
       </div>
