@@ -109,7 +109,9 @@ test('fechamento protege rascunho e exclusão exige confirmação, conserva popu
   await editor.getByRole('button', { name: 'Excluir curso', exact: true }).click()
   await page.getByRole('dialog', { name: 'Excluir curso?', exact: true }).getByRole('button', { name: 'Excluir curso', exact: true }).click()
   await expect(editor).toHaveCount(0)
-  await expect(page.getByText('Você ainda não criou cursos.', { exact: true })).toBeVisible()
+  const gerenciamento = page.getByRole('dialog', { name: 'Gerenciar cursos', exact: true })
+  await expect(gerenciamento.getByRole('heading', { name: 'Você ainda não criou cursos', exact: true })).toBeVisible()
+  await expect(gerenciamento.getByRole('button', { name: /^Editar curso / })).toHaveCount(0)
 })
 
 test('aluno não recebe edição de curso alheio e admin pode editar conteúdo publicado', async ({ page, platform }) => {

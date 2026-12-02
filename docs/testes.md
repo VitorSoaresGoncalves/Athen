@@ -1,5 +1,11 @@
 # Testes e validações
 
+## Expectativas E2E do PR #79 — 01/12/2026
+
+O [CI 123](https://github.com/VitorSoaresGoncalves/Athen/actions/runs/46777391755) passou em qualidade, integração SQL e jornada real, mas teve **189 E2E aprovados e dois reprovados**, repetidos nas duas retentativas. Os dois casos reproduziram localmente: `course-editor.spec.ts` ainda procurava o texto vazio com ponto final, que virou um título sem ponto no gerenciador; `course-review.spec.ts` esperava um único botão no cartão após recuperação, embora fechar tenha sido movido para dentro dele.
+
+A correção altera somente as expectativas: o primeiro verifica o título pelo papel/nome no diálogo correto e a ausência de ações de editar; o segundo verifica revisão habilitada, fechar visível e remoção da ação de atualizar após recuperação. As verificações de confirmação, rascunho preservado, erro e retry continuam. Passaram os **dois E2E focais sem retentativas**, lint, **80 Vitest em 14 arquivos**, tipos dos testes e build/tipos da aplicação. Não houve alteração de produto/banco nem inspeção de screenshots. O pipeline remoto completo é executado novamente pelo push no PR; o aviso conhecido de bundle acima de 500 kB permanece.
+
 ## Páginas complementares — 01/12/2026
 
 A primeira execução focal reproduziu seis falhas: topo de login/cadastro inacessível, texto de erro extenso cortado e últimos links do índice legal fora da janela baixa. A regra global de `height: 100%` em `HomePage.css` comprimia os filhos flex do `#root`; foi removida em favor da altura natural/mínima existente. Formulários receberam margens verticais e quebra de mensagens, e o índice legal passou a ter altura limitada/rolagem própria no desktop.

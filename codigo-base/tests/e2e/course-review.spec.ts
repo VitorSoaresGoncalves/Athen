@@ -409,7 +409,9 @@ test('histórico inválido exibe erro recuperável em vez de mostrar fatos alhei
   await card.getByRole('button', { name: 'Atualizar revisão' }).click()
   await expect(card).toContainText('3/4 acertos · +0 XP')
   await expect(card.getByRole('alert')).toHaveCount(0)
-  await expect(card.getByRole('button')).toHaveCount(1)
+  await expect(card.getByRole('button', { name: 'Atualizar revisão', exact: true })).toHaveCount(0)
+  await expect(card.getByRole('button', { name: 'Revisar curso', exact: true })).toBeEnabled()
+  await expect(card.getByRole('button', { name: 'Fechar cartão de revisão', exact: true })).toBeVisible()
 })
 
 test('bônus descoberto depois do início não converte sessão normal já aberta', async ({ page, platform }) => {
