@@ -539,7 +539,7 @@ export default function Salas() {
           await salaRepository.criar({
             educator_id: usuarioId,
             name: nome,
-            course_id: novaSala.cursoId || null,
+            course_id: novaSala.cursoId,
             access_code: codigo,
             pac_visibility: novaSala.pac,
           });
@@ -604,9 +604,8 @@ export default function Salas() {
               <p>Você será o educador e receberá um código para compartilhar.</p>
               <input required maxLength={80} placeholder="Nome da sala" value={novaSala.nome} onChange={(e) => setNovaSala({ ...novaSala, nome: e.target.value })} />
               <label className="salas__campo">
-                <span>Curso da sala (opcional)</span>
+                <span>Curso da sala</span>
                 <select value={novaSala.cursoId} onChange={(e) => setNovaSala({ ...novaSala, cursoId: e.target.value })}>
-                  <option value="">Sem curso</option>
                   {cursos.map((curso) => <option key={curso.id} value={curso.id}>{curso.titulo}</option>)}
                 </select>
               </label>
