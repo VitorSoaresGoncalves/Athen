@@ -1,5 +1,11 @@
 # Testes e validações
 
+## Tipos Node na compilação das funções Vercel — 02/12/2026
+
+O `tsconfig.json` principal agora declara `compilerOptions.types: ["node"]`. A referência a `tsconfig.node.json` não herda suas opções para a compilação separada das funções. Uma compilação isolada da entrada `api/google-auth.ts`, usando as opções principais e resolução NodeNext, reproduziu **11 erros TS2591** antes da declaração e **zero diagnósticos** depois dela. `@types/node` já era dependência do projeto; não houve instalação adicional.
+
+Passaram build (incluindo os projetos TypeScript), tipos dos testes e `git diff --check`. O aviso conhecido de bundle acima de 500 kB permanece. A alteração afeta configuração de tipos; não modifica o fluxo de cadastro, variáveis de ambiente ou banco. O resultado local não substitui a confirmação do próximo deploy na Vercel.
+
 ## Nome e cargo no cadastro Google — 02/12/2026
 
 O fluxo anterior criava a conta no retorno OAuth ao dashboard e pulava os metadados preenchidos no cadastro por e-mail. O fluxo novo verifica o ID token Google no servidor antes de criar qualquer conta. Novos usuários escolhem nome e cargo no popup; o endpoint cria `auth.users` com os metadados consumidos pelo trigger existente, e então o navegador inicia a sessão. Contas existentes são preservadas, inclusive quando o pedido inclui um cargo diferente.
