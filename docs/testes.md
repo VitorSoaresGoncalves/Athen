@@ -1,5 +1,13 @@
 # Testes e validações
 
+## Seletor de curso no E2E de criação de sala — 03/12/2026
+
+O push `fa6b530` para `main` alterou o rótulo para **Curso da sala**, mas o cenário de criação em `salas-responsive.spec.ts` ainda procurava **Curso da sala (opcional)**. A [execução 47115091396](https://github.com/VitorSoaresGoncalves/Athen/actions/runs/47115091396) aprovou quality e integração Supabase e falhou somente nesse E2E: 211 passaram e o cenário excedeu 30 segundos nas três tentativas, aguardando `selectOption` no rótulo antigo.
+
+A mesma falha foi reproduzida localmente com timeout de oito segundos. Atualizado apenas o seletor para o combobox com nome acessível exato **Curso da sala**, o cenário passou em 1,2 segundo. As verificações de preservação após resize/navegação e de curso, PAC, educador e código no payload continuam intactas. Não houve alteração de código da aplicação ou do banco.
+
+Passaram build, lint, tipos da aplicação e dos testes, **107 Vitest em 17 arquivos** e **212 E2E Chromium**, sem retries. O E2E completo usou preview isolado em 4187 e a mesma configuração de navegador/fixtures do CI. Mantém-se o aviso conhecido de bundle acima de 500 kB; SQL e jornadas reais não foram repetidos localmente, pois a alteração é restrita ao teste simulado.
+
 ## Tipos Node na compilação das funções Vercel — 02/12/2026
 
 O `tsconfig.json` principal agora declara `compilerOptions.types: ["node"]`. A referência a `tsconfig.node.json` não herda suas opções para a compilação separada das funções. Uma compilação isolada da entrada `api/google-auth.ts`, usando as opções principais e resolução NodeNext, reproduziu **11 erros TS2591** antes da declaração e **zero diagnósticos** depois dela. `@types/node` já era dependência do projeto; não houve instalação adicional.

@@ -95,7 +95,7 @@ test('cria sala com curso e PAC escolhidos, preservando payload e seleção ao a
   await page.locator('.salas__cabecalho').getByRole('button', { name: 'Adicionar sala', exact: true }).click()
 
   await page.getByPlaceholder('Nome da sala', { exact: true }).fill('Sala criada pela matriz')
-  const course = page.getByLabel('Curso da sala (opcional)')
+  const course = page.getByRole('combobox', { name: 'Curso da sala', exact: true })
   const pac = page.getByLabel('Quem pode ver o PAC dos alunos')
   await course.selectOption(ids.course)
   await pac.selectOption('educator_only')
